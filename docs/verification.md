@@ -164,7 +164,39 @@ fixture development**. There is no live dependency for that design work;
 live integration and production release have separate gates in
 [limitations](limitations.md) and the [product roadmap](product/PRODUCT_ROADMAP.md).
 The documentation closeout still requires an authorized commit and
-publication. No M4 implementation has started.
+publication. At that 26 November M3 closeout point, no M4 implementation had started.
+
+## M4.6a offline acceptance (30 November 2026)
+
+The local branch `feat/m4-wazuh-alert-contract` remained at HEAD `906f04c`
+during the unstaged M4 work. The official Python source-manifest checker
+verified the original 161 indexed entries before edits; this did not cover
+the then unstaged M4 source. The existing WSL QA Python 3.12.3 environment
+reported `pip check` clean. Its pre-edit full application suite passed
+**132 tests, 87 subtests**, with one Starlette/HTTPX warning in 5.83 seconds.
+
+Four malformed query regressions failed before the strict-decoding fix:
+`%FF`, `%C0%AF`, `%ZZ`, and `%` each returned 200 instead of the required
+422. After correction, the focused imported-alert API suite passed
+**26 tests** in 1.48 seconds. The complete application suite, run from
+`applications/blueguard-api/` using `PYTHONDONTWRITEBYTECODE=1`,
+`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, and
+`/home/william/.venvs/blueguard-qa/bin/python -m pytest -q -p no:cacheprovider tests`,
+passed **141 tests and 87 subtests** in 5.78 seconds, with the same single
+warning and no failures, skips or expected failures. At the repository root,
+`python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -v`
+passed **41 tests** in 0.478 seconds; the equivalent `tests/zeek_policy`
+discovery passed **59 tests** in 40.840 seconds on Zeek 9.0.1, non-root,
+with 46 policy assertions. Neither unittest suite reported failures, errors,
+skips or expected failures. All inputs were synthetic/offline.
+
+An independent review reconstructed the package on Python 3.13.5 and passed
+77 selected tests, with one test deselected and 87 subtests in 3.61 seconds.
+That archive omitted legacy modules, so it does not replace the local full
+application regression. Local tests and indexed-manifest checks do not prove
+live Wazuh completeness, crash durability, container builds, CI success on
+M4, or deployment. Formal M4 closeout still needs maintainer/security review,
+authorized commit and publication, and CI verification on that revision.
 
 ## Kubernetes checks (Control Plane)
 

@@ -14,6 +14,7 @@ from .publisher_health import router as publisher_router
 from .ingestion_health import router as ingestion_router
 from .telemetry_quality import router as quality_router
 from .zeek import get_zeek_snapshot
+from .imported_alerts.api import router as imported_alerts_router
 
 VERSION = "0.5.0-rc4"
 BASE = Path(__file__).resolve().parent
@@ -34,6 +35,7 @@ app.include_router(telemetry_router)
 app.include_router(publisher_router)
 app.include_router(ingestion_router)
 app.include_router(quality_router)
+app.include_router(imported_alerts_router)
 
 
 @app.middleware("http")

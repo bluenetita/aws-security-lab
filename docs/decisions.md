@@ -96,8 +96,10 @@ customer-access approval follows from this decision. Zeek CI and default-limit
 measurements are due no later than M6 Detection Pack acceptance; M5 and M8
 retain their separate live and security gates. See [limitations](limitations.md)
 and [product roadmap](product/PRODUCT_ROADMAP.md). This disposition does not
-approve proposed product ADRs P-01 through P-09. Its documentation closeout
-remains pending a separately authorized commit and publication.
+approve proposed product ADRs P-01 through P-09. The M3 documentation closeout
+is present in local commit `906f04c`; the project owner reports CI run #8 on
+that baseline succeeded. Remote publication was not rechecked in the offline
+M4.2 task.
 
 ## Proposed product ADRs — not approved
 
@@ -114,3 +116,178 @@ The following are decision records to write and review before the corresponding 
 | P-07 | Define Product MVP authentication, server-side RBAC, audit, customer access, and network controls. | Identity provider and deployment choices; `ClusterIP` alone is not isolation. | Preliminary threat model and access requirements before live M5; customer-facing controls by M8. |
 | P-08 | Select persistent storage and retention/backup/recovery design. | PostgreSQL is a candidate, not an approved dependency; compare operational burden and recovery needs. | Initial retention and recovery requirements before live M5; persistent storage design by M8. |
 | P-09 | Decide licensing, ownership, third-party provenance, attribution, and allowed reference-code reuse. | Independent implementation versus reviewed import; obtain legal/product decision before affected use. | Before reference-code reuse, affected Detection Pack implementation, or third-party deployment/distribution. |
+
+## M4.2 scoped imported-alert contract proposals — not approved
+
+**Status (26 November 2026): design for review only.** The complete normative
+proposal and offline acceptance matrix are in [Canonical Imported Alert
+Contract v1](product/IMPORTED_ALERT_CONTRACT.md). It is based on local HEAD
+`906f04c` and independently authored test vectors. No application, collector,
+API, or publication mechanism has been implemented by M4.2, and the proposals
+below do not mark the product ADRs accepted.
+
+| ADR | Scoped proposal | Alternative and tradeoff / reversal |
+| --- | --- | --- |
+| P-01 | Keep acquisition and private writes outside FastAPI; FastAPI reads one bounded, immutable published source generation. Start with one configured source instance. | Direct API polling would put Wazuh credentials and source failures in the application. If the publication contract fails, do not enable the new feed; rc4 routes remain available. |
+| P-02 | Use separate `/api/v1/imported-alerts` list/detail routes and `/api/v1/imported-alert-sources/current/state`; preserve synthetic rc4 routes. Require trusted provenance and exclude fixtures from the normal imported feed. | Extending `/api/v1/alerts` would mix incompatible required fields and synthetic UI semantics. Remove/disable only the new routes if contract review fails. |
+| P-04 | Derive identity with a domain-separated, length-prefixed SHA-256 algorithm independent of envelope version. Compare stable semantic fingerprints; preserve accepted events on conflicts. Define bounded replay, immutable generation publication, and cursor advancement only after a complete durable publication. | An event-time maximum, source-ID fallback, or partial snapshot risks silent gaps. Offline tests prove logical behavior only; filesystem crash durability and source cursor completeness need later evidence. |
+| P-05 | Report acquisition outcome, publication freshness, and independently observed source health as separate dimensions. Leave Zeek Quality Gate policy v1 and reason codes unchanged. | A combined healthy flag would overstate assurance after an empty query or stale generation. Expanded time-windowed Assurance remains M7 work. |
+| P-06 | Assign source type/instance from trusted acquisition context; preserve opaque source event identity without Unicode/case normalization. Keep agent and network context optional and do not infer cross-source joins. | Agent ID or IP alone can be ambiguous across managers, NAT, reuse, and time. Correlation semantics remain M6 work. |
+
+P-03 remains a candidate Wazuh Indexer interface pending selected-version,
+stable-ID, pagination, permission, and operational verification. P-07, P-08,
+and P-09 remain open. The M4.2 proposal does not authorize live Wazuh access,
+customer access, reference-code reuse, or deployment.
+
+## M4.3 strict offline domain implementation — scoped, unapproved design
+
+**Status (26 November 2026): local implementation and focused regression only.**
+The M4.2 contract was clarified for reviewed findings M4-F01 through M4-F06
+in [Imported Alert Contract v1](product/IMPORTED_ALERT_CONTRACT.md). The new
+`applications/blueguard-api/app/imported_alerts/` package contains bounded
+JSON parsing, strict immutable canonical models, a typed trusted acquisition
+context, identity/fingerprint functions, and an independently authored
+Wazuh-shaped fixture normalizer. It uses the Python standard library and is
+not registered by `app/main.py`. No API, UI, generation publisher, cursor,
+collector, or live Wazuh client was added.
+
+The scoped choices are: reject source attempts to supply trusted identity or
+provenance; allow only documented fixture-path conversions; use fixed UTC
+microseconds and reject negative-zero offsets and IPv6 scope IDs; retain
+exact original rule levels separately from BlueGuard severity bands; compare
+accepted canonical semantic content rather than raw payload bytes; and give
+blocking errors priority over duplicate/optional-warning publication in the
+future generation model. The independent semantic-fingerprint vector is
+recorded in the contract. A standard-library test suite passed locally on
+WSL Python 3.12.3; the complete existing application suite could not start
+because this runtime lacks pytest and Pydantic. These results do not approve
+P-01 through P-09 or establish M4.4 publication durability.
+
+For M4.4, review the generation/state model, aggregate attempt work caps,
+the cursor completeness evidence contract, and the state/pointer failure
+protocol. P-03 source/API selection remains a separate M5 verification gate,
+and P-07 through P-09 remain open.
+
+## M4.3 hardening and M4.4 offline logical generation — scoped, unapproved design
+
+**Status (26 November 2026): local reference implementation for review.**
+BG-BUG-004 fixes interpreter-dependent IPv4-mapped IPv6 display: the v1
+canonical spelling is hexadecimal `::ffff:c000:20a` for `192.0.2.10`.
+Independent Python 3.13.5 review reported 28/29 before and 29/29 with a
+temporary candidate correction; the repository correction passed its expanded
+33-test focused suite in local WSL Python 3.12.3. The separate M4.4 additions
+bring the focused local count to 49/49. These are synthetic offline checks.
+
+The M4.4 reference uses an immutable generation with an injected UUIDv4 and a
+SHA-256 digest over canonical JSON excluding the digest field. An immutable
+cursor carries a complete-through boundary and 900-second replay floor for
+one trusted query scope. A complete synthetic query requires explicit scope,
+boundary, page-count, stable-view, ordering, and no-gap evidence. Neither
+event maxima nor successful reads establish source completeness. The
+transition deduplicates by stable identity and semantic fingerprint, blocks
+conflicts, enforces aggregate work and generation caps, and returns the
+generation/cursor pair together at one logical commit point. A failure
+preserves the previous pair. Empty incremental queries retain prior alerts.
+
+Acquisition outcome and failure reason, publication freshness and reason,
+and independently observed source health remain separate. Accepted records
+count candidate new records even when downstream publication fails;
+last-successful-query time advances after complete validated query evidence,
+independently of publication. The alternative of advancing on max event time
+or overwriting a generation on partial failure risks silent gaps. A real
+filesystem publisher, crash recovery, source retention/late-arrival policy,
+and verification of live Wazuh query completeness remain open. This local
+model has no API registration, live client, or durable storage; no proposed
+product ADR is accepted by this scoped implementation.
+
+## M4.4a reference-model hardening — scoped, unapproved design
+
+**Status (26 November 2026): local hardening for review.** Independent
+Python 3.13.5 review reported 49/49 imported-alert tests passing and
+verified BG-BUG-004 portability on the reconstructed package. Its additional
+experiments exposed M4-F11 through M4-F16. New local regressions reproduced
+generation-ID reuse, cross-scope direct health state, an inconsistent
+successful attempt, unhashable state input, and an operational iterator
+exception before the source corrections. BG-BUG-005 identifies the reused
+current-generation UUID defect; it was unused in the scoped repository search.
+
+Each new logical publication now requires a UUIDv4 different from the
+current generation. M4.5 page-token design binds both that ID and the
+generation content digest; either mismatch makes a syntactically valid token
+stale. This avoids an unbounded historical UUID registry while preventing a
+new current generation from masquerading as the old one. Direct state
+construction enforces health-observation scope and successful-attempt
+accounting. Expected page/document iterator `OSError` or `EOFError` maps to
+bounded transport failure evidence; unrelated programming errors remain
+visible to tests and developers.
+
+The abstract complete boundary and query lower bound describe one as-yet
+unselected source-order axis, not alert event time. An old or future alert
+event time alone cannot prove a source-order gap; trusted completeness/gap
+evidence is required. Attempt time must not regress, acquired time cannot
+exceed the attempt, and publication time cannot precede the attempt or
+current publication. A publication-time violation after a complete query
+preserves the old pair while recording successful-query evidence. The
+10 MiB serialized-generation cap does not bound process RSS because the
+reference implementation materializes JSON before measuring it. M5 must
+measure memory amplification and validate a real Wazuh ordering and
+completeness mechanism. These scoped choices do not approve product ADRs,
+live acquisition, API registration, or crash durability.
+
+## M4.5 read-only imported-alert API — scoped, unapproved design
+
+**Status (26 November 2026): local implementation for maintainer and focused
+security review.** The application registers separate read-only list, detail,
+and source-state routes. A FastAPI dependency returns no imported source by
+default; isolated tests override it with an immutable `ReferenceState` and
+trusted evaluation clock. This prevents fixture loading or acquisition from
+an HTTP request. The alternative of using a module-level mutable generation
+or extending the legacy synthetic alert routes was rejected because it would
+mix provenance and make generation consistency harder to reason about.
+
+M4-F14 hardening removed the broad `TypeError`/`ValueError` acquisition catch.
+Non-iterable page structures remain typed malformed input; unexpected
+programming exceptions propagate; expected `OSError`/`EOFError` interruptions
+remain bounded transport failures. Pre-correction regressions demonstrated
+the masking defect. The existing imported-alert suite passed 61/61 after
+correction before API integration.
+
+The API uses exact filters, canonical UTC windows, a 100-item page ceiling,
+and descending event-time/canonical-ID order. Duplicate or unsupported query
+parameters fail rather than silently choosing a value. An unsigned canonical
+Base64URL token binds generation UUID **and content digest**, normalized
+filters, limit, and an eligible last tuple. Both publication identifiers must
+match before continuation; a mismatch returns 409. Token forgery can skip
+eligible records within the same publication, so tokens are navigation data,
+not access control. The private, unauthenticated laboratory network posture
+remains mandatory. No signing key, persistent token service, filesystem
+publisher, database, live source client, or frontend change is added.
+
+The owner reports preparing an isolated WSL QA venv with the existing pinned
+requirements and a 113-test pre-edit pass. Fresh local pre-edit validation
+also passed 113 tests; the final full suite passed 132 tests with 87 subtests
+and the pre-existing Starlette/HTTPX warning. This source-level evidence does
+not establish live completeness, crash durability, end-user authorization,
+or production readiness. P-01 through P-09 remain proposals.
+
+## M4.6a strict query boundary and unsigned navigation — scoped decision
+
+**Local status (30 November 2026): accepted for offline regression, pending
+maintainer and focused security review.** BG-BUG-006 and M4-F17/F19 showed that
+permissive framework query decoding accepted malformed percent escapes and
+invalid UTF-8. The imported list route now inspects at most 8192 raw ASGI
+query bytes and applies strict ASCII, percent and UTF-8 decoding with a
+seven-field bound before field validation. Detail and source-state routes
+reject any nonempty raw query string. The alternative of relying on decoded
+framework parameters would preserve ambiguous input. Safe 422 responses
+contain codes only; unavailable-publication errors retain precedence.
+
+M4-F18 confirmed the page token is unsigned navigation data. Its filter hash
+and limit prevent accidental mismatches, but a client can reconstruct it for
+another valid filter, limit and eligible boundary in the current generation.
+The server enforces source, generation UUID and digest, eligibility, span and
+page-size constraints. Signing, key management and persistent token storage
+were deferred; no authorization is inferred from token contents. The private
+unauthenticated access posture remains a requirement, and any live integration
+must review logging/redaction of query values and tokens. This decision does
+not approve P-01 through P-09, a live Wazuh source, or durable publication.

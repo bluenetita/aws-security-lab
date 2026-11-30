@@ -51,6 +51,26 @@ Worker (source ENI) ---------------- TCP/18080 ----------------> Control Plane
 
 The traffic-mirror session must exist for the Zeek instance to observe the selected Worker ENI traffic. The original network connection is not routed through Zeek.
 
+## M4 offline imported-alert API boundary
+
+The local M4 branch adds separate read-only FastAPI list, detail and
+source-state routes under `/api/v1/imported-alerts` and
+`/api/v1/imported-alert-sources/current/state`. One immutable reference state
+is read per request through a dependency. The runtime dependency returns no
+configured imported source by default, so these routes return 503 without
+claiming a live Wazuh connection. Synthetic test publications are injected
+only by offline tests; the seven legacy dashboard examples remain synthetic.
+
+The list route validates raw ASGI query bytes before strict percent and UTF-8
+decoding, then applies exact filters, a bounded 24-hour window and 1–100 item
+generation-bound paging. Unsigned tokens are reconstructable within the
+current generation and are not access controls. The future acquisition and
+durable publisher remain outside FastAPI and require separate M5 review. No
+filesystem reader, live Wazuh query, imported-alert UI, or deployment change
+is part of this local implementation. The existing private, unauthenticated
+`ClusterIP` and operator tunnel posture remains; `ClusterIP` alone does not
+establish pod-level isolation.
+
 ## Collector continuity (M3.3 committed source)
 
 The M3.3 collector source at `906a865` extends the version-1 active checkpoint with
