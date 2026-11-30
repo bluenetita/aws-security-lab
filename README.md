@@ -19,6 +19,26 @@ BlueGuard is an experimental network-telemetry platform built on **Amazon EC2, k
 
 The rc4 Canary was removed after promotion; the main Pod was Ready (1/1) with zero restarts. Both rc3 and rc4 images were retained for rollback. This is a historical checkpoint, not a live health feed. The earlier four-instance shutdown record predates this release; no end-of-day AWS shutdown or mirror-session inventory was verified on 24 November.
 
+## M4 offline imported-alert implementation — 30 November 2026
+
+Committed implementation `4da1fef` on `feat/m4-wazuh-alert-contract` adds a
+versioned imported-alert contract, strict synthetic-fixture normalization,
+logical in-memory generation/cursor consistency, source-state modeling, and
+separate read-only list, detail and source-state API routes. The runtime has no
+configured imported source by default, so the new routes return 503. The seven
+dashboard alert examples remain synthetic. There is no imported-alert UI,
+live Wazuh acquisition, durable publisher or crash recovery.
+
+The project owner supplied successful BlueGuard CI #9 logs for implementation
+commit `4da1fef`: 176 indexed checksums, 41 host tests, 141 application tests
+with 87 subtests, QA and application image builds, and Kustomize checks passed.
+The 59 Zeek policy tests are separate local offline evidence and do not run in
+CI. Scoped M4 offline acceptance and the mandatory M5 source-selection and
+durability gates are recorded in [architecture decisions](docs/decisions.md)
+and the [product roadmap](docs/product/PRODUCT_ROADMAP.md). Documentation
+closeout validation and formal M4 closure remain pending; M5 implementation and
+live operations are not authorized by this implementation evidence.
+
 ## Architecture
 
 ```text
@@ -123,3 +143,5 @@ and [current project state](docs/PROJECT_STATE.md).
 - Review organizational policy, evidence and network metadata before external publication. Do not commit credentials, raw captures or operational stores.
 
 **Documentation baseline:** 25 November 2026, based on historical repository evidence, supplied terminal outputs, and the project-owner CI report for `caa8ce1`. [Changelog](CHANGELOG.md).
+
+**M4 source update:** 30 November 2026; see [current project state](docs/PROJECT_STATE.md). The historical rc4 release observations above remain dated evidence.

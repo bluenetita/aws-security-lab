@@ -1,6 +1,8 @@
 # BlueGuard product requirements
 
-Status: **proposed**, 26 November 2026. Requirements describe future release gates, not implemented rc4 behavior. The maturity levels and exclusions are defined in [Product Vision](PRODUCT_VISION.md) and [MVP Scope](MVP_SCOPE.md).
+Status: **proposed product requirements**, first issued 26 November 2026; the scoped M4/M5 disposition below is dated 30 November 2026. Requirements describe future release gates, not implemented rc4 behavior. The maturity levels and exclusions are defined in [Product Vision](PRODUCT_VISION.md) and [MVP Scope](MVP_SCOPE.md).
+
+**M4/M5 scoped disposition (30 November 2026):** M4 accepts the versioned offline contract, logical generation/cursor model and read-only API at `4da1fef`. Definitive Wazuh version/API selection, real source completeness, durable cursor/publication and crash recovery remain mandatory M5 gates before live integration. The target maturity of the requirements below is unchanged. The imported-alert UI in F-02 remains required for Technical Alpha and before dependent M6/M7 experience claims. See [roadmap](PRODUCT_ROADMAP.md) and [decisions](../decisions.md). Formal M4 closure awaits documentation validation.
 
 ## Functional requirements
 
@@ -31,7 +33,7 @@ Status: **proposed**, 26 November 2026. Requirements describe future release gat
 
 **Feed state v1:** source instance, query scope, last attempt and success, cursor/watermark, publication generation, accepted/rejected/duplicate counts, and typed state (`available`, `stale`, `no_data`, `authorization_error`, `transport_error`, `invalid_data`, or `unknown`). `no_data` means the query succeeded with no matching events; it does not prove coverage or health.
 
-**Replay and publication:** deduplication uses source instance plus a stable source event ID, with a documented fallback only if the chosen API lacks one. A time watermark must have a stable tie-breaker and bounded overlap for late events. Cursor persistence and durable publication must be crash-consistent: after a crash, recovery may replay a bounded overlap but must not advance past unpublished events. Readers see one complete generation; on failure, retain the last valid generation and mark its age and failure. Retention or capacity limits must produce an explicit gap/error state and operator-visible evidence, never silent loss. Exact size, page, replay, and retention limits are M4 decisions, verified by boundary and crash-recovery tests.
+**Replay and publication:** deduplication uses source instance plus a stable source event ID. No automatic identity fallback is allowed if the selected API lacks a stable ID; any fallback requires an explicitly reviewed and approved architecture decision proving stability, deduplication, replay behavior and operational consequences. A source-order watermark must have a stable tie-breaker and bounded overlap for late events. M4 defines and tests abstract logical generation/cursor consistency, failure preservation and offline size/page/replay bounds. M5 must validate real source ordering and completeness, calibrate operational replay and retention, and implement crash-consistent cursor persistence and durable publication: after a crash, recovery may replay a bounded overlap but must not advance past unpublished events or silently lose acknowledged events. Readers see one complete generation; on failure, retain the last valid generation and mark its age and failure. Retention or capacity limits must produce an explicit gap/error state and operator-visible evidence, never silent loss. M5 requires boundary and process/host crash-recovery tests before live integration.
 
 **Assurance evidence:** keep acquisition outcome, publication freshness, and independent source-health observations separate. Per-source, time-windowed assessments cite their observed interval and limitations. An expected-source registry and historical anomaly record are Product MVP contracts, not requirements for the first narrow Wazuh alert collector.
 
@@ -46,7 +48,7 @@ Status: **proposed**, 26 November 2026. Requirements describe future release gat
 | N-05 | Alpha | Log failures and counts without credentials, unrestricted raw payloads, packet captures, or unnecessary personal/network metadata. Review fixtures and evidence before sharing. |
 | N-06 | MVP | Define and test retention, recovery objectives, restore integrity, audit retention, user/session controls, secure collector identity, and independent application monitoring. Values require product and security approval. |
 | N-07 | MVP | Reproduce installation and rollback from documented inputs in an authorized environment. Complete threat review, access testing, dependency/provenance review, and customer-access approval. |
-| N-08 | Alpha | Test crash points before and after generation publication and cursor persistence, bounded replay, and retention/capacity exhaustion. No acknowledged source event may disappear silently. |
+| N-08 | Alpha; mandatory M5 validation before live integration | Test crash points before and after durable generation publication and cursor persistence, bounded replay, and retention/capacity exhaustion. No acknowledged source event may disappear silently. M4's synthetic logical transition tests do not satisfy this crash-recovery requirement. |
 
 ## Domain and trust boundaries
 

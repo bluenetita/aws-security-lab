@@ -193,10 +193,38 @@ skips or expected failures. All inputs were synthetic/offline.
 An independent review reconstructed the package on Python 3.13.5 and passed
 77 selected tests, with one test deselected and 87 subtests in 3.61 seconds.
 That archive omitted legacy modules, so it does not replace the local full
-application regression. Local tests and indexed-manifest checks do not prove
-live Wazuh completeness, crash durability, container builds, CI success on
-M4, or deployment. Formal M4 closeout still needs maintainer/security review,
-authorized commit and publication, and CI verification on that revision.
+application regression. At the time of this local M4.6a run, local tests and
+indexed-manifest checks did not prove live Wazuh completeness, crash durability,
+container builds, CI success on M4, or deployment. Subsequent implementation
+CI is recorded separately below.
+
+## M4 implementation publication and CI (30 November 2026)
+
+The local clean branch `feat/m4-wazuh-alert-contract` is at implementation
+commit `4da1fef5e63b0c4b099ac0db81576b7b0d43d7da`, parent `906f04c`.
+The project owner supplied Git output reporting remote publication and exact
+local/remote SHA equality. The official Python checker reportedly verified
+**176/176** indexed checksums; a subsequent Codex read-only PowerShell check
+independently matched all 176 indexed Git blob SHA-256 values and path order.
+Neither indexed check covers these later unstaged documentation edits.
+
+Owner-provided BlueGuard CI #9 logs for run `46447790163` report a successful
+34-second workflow checking out `4da1fef`: **176/176** manifest checks,
+**41/41** host pipeline tests in 0.102 seconds, **141** application tests and
+**87** subtests in 6.44 seconds, one existing Starlette/HTTPX warning, successful
+QA and application image builds, and passing Kustomize render/baseline checks.
+The run was not independently queried in the read-only closeout review. The
+**59/59** Zeek offline tests above are separate local evidence; Zeek policy
+tests are absent from the current CI workflow. CI success does not prove live
+Wazuh completeness, durable crash recovery, deployment or production readiness.
+
+The M4.6c.1 read-only technical/security review inspected the committed diff
+and found no confirmed unremediated application defect within the offline
+scope; it did not rerun tests or grant organizational security signoff. The
+scoped M4/M5 disposition is in [decisions](decisions.md). Formal M4 closure
+still requires a reviewed documentation closeout commit, publication, its own
+manifest and CI validation. M5 implementation and live operation are not
+authorized by the implementation CI result.
 
 ## Kubernetes checks (Control Plane)
 

@@ -101,9 +101,9 @@ is present in local commit `906f04c`; the project owner reports CI run #8 on
 that baseline succeeded. Remote publication was not rechecked in the offline
 M4.2 task.
 
-## Proposed product ADRs — not approved
+## Original proposed product ADRs — historical status at 26 November 2026
 
-The following are decision records to write and review before the corresponding implementation. They do not supersede the historical laboratory decisions above. Each ADR should record the selected option, alternatives, tradeoffs, security impact, evidence, owner, and reversal path. The maturity gates are in [Product Roadmap](product/PRODUCT_ROADMAP.md).
+The following were decision records to write and review before the corresponding implementation. They do not supersede the historical laboratory decisions above. Each ADR should record the selected option, alternatives, tradeoffs, security impact, evidence, owner, and reversal path. The later, limited M4 dispositions are recorded at the end of this document; the original proposals and dates remain here for traceability. The maturity gates are in [Product Roadmap](product/PRODUCT_ROADMAP.md).
 
 | ID | Proposed decision | Alternatives and open tradeoff | Needed by |
 | --- | --- | --- | --- |
@@ -291,3 +291,60 @@ were deferred; no authorization is inferred from token contents. The private
 unauthenticated access posture remains a requirement, and any live integration
 must review logging/redaction of query values and tokens. This decision does
 not approve P-01 through P-09, a live Wazuh source, or durable publication.
+
+## M4.6c.3 scoped offline acceptance and M4/M5 requirement disposition
+
+**Approval (30 November 2026):** Robin William Orbitello, Developer, confirmed
+authority to approve BlueGuard architectural and security decisions and
+approved M4-D01 through M4-D06, the individual scoped P-01 through P-06
+dispositions, and offline technical/focused security acceptance of implementation
+commit `4da1fef5e63b0c4b099ac0db81576b7b0d43d7da`. The approval was supplied
+in the M4.6c.3 task conversation. The parent M3 documentation baseline is
+`906f04c`. Owner-provided BlueGuard CI #9 logs (run `46447790163`) apply to the
+implementation commit; the 59/59 Zeek offline tests are separate local evidence.
+Documentation closeout validation and formal M4 closure remain pending. This
+approval does not authorize M5 implementation, live Wazuh access, deployment,
+public exposure, or production/customer security claims.
+
+| ID | Approved scoped disposition | Mandatory remaining gate |
+| --- | --- | --- |
+| M4-D01 | M4 accepts an offline contract with the Indexer API as a candidate for alerts and the Server API as a separate candidate for health. | M5 must select a Wazuh version/API and validate schema, stable identity, ordering, pagination, completeness, retention, permissions and operational suitability before integration. |
+| M4-D02 | M4 accepts logical generation/cursor consistency, deterministic identity/fingerprint, deduplication/conflict handling, failure preservation, abstract bounded replay and offline bounds. | M5 must implement durable cursor and generation publication, process/host crash recovery, real completeness and operational replay/retention calibration. Recovery must not advance past unpublished events or silently lose acknowledged events. N-08 remains mandatory. |
+| M4-D05 | No automatic identity fallback is approved. | A fallback requires a separate approved architecture decision proving stability, deduplication, replay behavior and operational consequences. |
+| M4-D06 | M4-R05/R06/R07 are accepted only for the private, default-unconfigured offline laboratory scope. | Before live M5, review threat/access and network boundaries, log handling/redaction, and representative plus boundary-load memory. No customer-facing risk acceptance follows. |
+
+**Individual architectural decisions (M4-D03):**
+
+| ADR | Approved disposition and limit |
+| --- | --- |
+| P-01 | Approve FastAPI as a modular monolith with independent Zeek/Wazuh engines and external acquisition. Vendor credentials and private writes remain outside FastAPI. No live collector/publisher is approved. |
+| P-02 | Approve the versioned offline contract, separate read-only routes and trusted provenance while preserving rc4 synthetic alerts. The imported-alert UI remains a Technical Alpha requirement before dependent M6/M7 experience claims. |
+| P-03 | Accept Indexer and Server APIs as candidates only. Definitive version/API selection and validation are mandatory M5 decisions before affected collector implementation; no vendor credential, permission or live access is approved. |
+| P-04 | Approve offline identity/fingerprint, deduplication, logical generation/cursor consistency, failure preservation and bounds. Durable publication, persistence, crash recovery and operational retention/replay are mandatory M5 work. |
+| P-05 | Approve initial separate acquisition outcome, publication freshness and independent source-health semantics. Preserve Zeek Quality Gate policy v1 and reason codes. Verify real source health in M5; expanded time-windowed Assurance remains M7. |
+| P-06 | Approve abstract trusted source type/instance and opaque event identity. Verify actual Wazuh identity in M5; cross-source correlation and uncertainty remain M6. |
+
+P-07, P-08 and P-09 remain open, including preliminary access/threat and
+retention/recovery requirements before live M5, customer controls and persistent
+storage by M8, and ownership/licensing/provenance before affected reference-code
+reuse, M6 work or external distribution. These scoped dispositions are not
+blanket approval of product-wide ADRs. The alternative of silently treating
+offline fixture results as definitive source/API or crash-durability evidence
+was rejected because no real acquisition or persistent publisher exists.
+
+**M4-D04 — one-time security-review timing exception:** The 26 November M4.2
+design/security review is reported in [project state](PROJECT_STATE.md), but
+the repository has no attributable record establishing that the required
+focused review occurred before implementation. The later M4.6c.1 read-only
+technical/security assessment does not retroactively meet that timing rule.
+Robin William Orbitello, Developer and approving authority, expressly approved
+on 30 November 2026 a one-time exception for offline implementation `4da1fef`
+only. Rationale: the later focused assessment found no confirmed unremediated
+offline application defect; owner-provided CI #9 passed; the provider is
+default-unconfigured; the lab API remains private; and mandatory pre-live M5
+security gates remain. Residual risks are absent end-user authorization and
+pod-level isolation, unsigned reconstructable tokens and possible query logging,
+unmeasured RSS amplification, no validated real source completeness, and no
+durable crash recovery. The exception does not cover later milestones, live
+integration or production. If attributable earlier evidence is later found,
+record it separately without rewriting this exception's provenance.

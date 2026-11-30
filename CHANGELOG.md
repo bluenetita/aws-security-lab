@@ -2,6 +2,13 @@
 
 This changelog records changes to repository artifacts and verified technical milestones; documentation edits are not described as deployments.
 
+## 2026-11-30 — M4 offline imported-alert implementation and documentation reconciliation
+
+- Committed the versioned offline imported-alert contract, strict normalization, logical generation/source-state model and separate read-only API at `4da1fef`, parent `906f04c`. The default provider has no configured source; no live Wazuh acquisition, durable publisher, imported-alert UI or deployment was added.
+- The project owner supplied BlueGuard CI #9 logs for `4da1fef`: 176/176 indexed manifest checks, 41/41 host tests, 141 application tests and 87 subtests, successful QA/application image builds and Kustomize checks. The separately documented 59/59 Zeek offline tests were not part of CI. The CI run was not independently queried in the closeout review.
+- Reconciled M4 as the accepted offline scope and retained definitive Wazuh source/API validation, durable cursor/publication, crash recovery and operational limits as mandatory M5 gates. The imported-alert UI remains a Technical Alpha requirement; P-07–P-09 and customer security gates remain open.
+- This documentation reconciliation remains unstaged and requires its own manifest, review, commit, publication and CI validation before formal M4 closure. It does not authorize M5 work or live operations.
+
 ## 2026-11-24 — Telemetry Quality Gate and rc4 deployment
 
 - Reviewed MTU/offloading, UDP socket and kernel counters, and historical AWS mirror/skip metrics; no new MTU experiment was required for the application release.
