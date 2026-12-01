@@ -36,8 +36,10 @@ The 59 Zeek policy tests are separate local offline evidence and do not run in
 CI. Scoped M4 offline acceptance and the mandatory M5 source-selection and
 durability gates are recorded in [architecture decisions](docs/decisions.md)
 and the [product roadmap](docs/product/PRODUCT_ROADMAP.md). Documentation
-closeout validation and formal M4 closure remain pending; M5 implementation and
-live operations are not authorized by this implementation evidence.
+closeout was committed at `174e345`, and the owner formally closed M4 on
+30 November 2026. CI #10 run and step conclusions were verified separately;
+detailed counts remain owner-reported. M5 implementation and live operations
+are not authorized by M4 closure.
 
 ## Architecture
 

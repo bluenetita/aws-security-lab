@@ -40,7 +40,8 @@ synthetic dashboard alerts retain their meanings. There is no live Wazuh
 client, filesystem publisher, imported-alert UI or crash recovery. Owner-provided
 BlueGuard CI #9 logs for `4da1fef` report 141 application tests and 87 subtests,
 one existing warning, successful QA/application builds and Kustomize checks.
-Documentation closeout and formal M4 closure are pending. See the
+Documentation closeout was committed at `174e345`, and the owner formally
+closed M4 on 30 November 2026. This does not authorize live integration. See the
 [imported-alert contract](../../docs/product/IMPORTED_ALERT_CONTRACT.md) and
 [project state](../../docs/PROJECT_STATE.md).
 

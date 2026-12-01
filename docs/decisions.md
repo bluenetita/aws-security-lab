@@ -302,9 +302,10 @@ commit `4da1fef5e63b0c4b099ac0db81576b7b0d43d7da`. The approval was supplied
 in the M4.6c.3 task conversation. The parent M3 documentation baseline is
 `906f04c`. Owner-provided BlueGuard CI #9 logs (run `46447790163`) apply to the
 implementation commit; the 59/59 Zeek offline tests are separate local evidence.
-Documentation closeout validation and formal M4 closure remain pending. This
-approval does not authorize M5 implementation, live Wazuh access, deployment,
-public exposure, or production/customer security claims.
+The owner subsequently confirmed formal M4 closure on 30 November 2026 after
+documentation closeout at `174e345`. This scoped approval does not authorize
+M5 implementation, live Wazuh access, deployment, public exposure, or
+production/customer security claims.
 
 | ID | Approved scoped disposition | Mandatory remaining gate |
 | --- | --- | --- |
@@ -348,3 +349,50 @@ unmeasured RSS amplification, no validated real source completeness, and no
 durable crash recovery. The exception does not cover later milestones, live
 integration or production. If attributable earlier evidence is later found,
 record it separately without rewriting this exception's provenance.
+
+## M4 closure provenance and M5.1 design status (30 November 2026)
+
+Robin William Orbitello, Developer and approving authority, confirmed formal
+M4 closure on 30 November 2026. A read-only GitHub Actions API check verified
+that [CI #9](https://github.com/bluenetita/aws-security-lab/actions/runs/46447790163)
+completed successfully on branch `feat/m4-wazuh-alert-contract` at M4
+implementation SHA `4da1fef5e63b0c4b099ac0db81576b7b0d43d7da`, and
+that [CI #10](https://github.com/bluenetita/aws-security-lab/actions/runs/46458818139)
+completed successfully on the same branch at M4 documentation closeout SHA
+`174e34505c609f20dfe57eae25bd81ab14421c5a`. Both public job records show
+successful manifest, host-suite, isolated application-regression, QA and
+application image-build, and Kustomize steps. Detailed logs returned HTTP
+403, so exact test counts and warnings remain owner-reported; CI does not
+validate live acquisition, crash recovery or deployment. The 59/59 Zeek
+offline result is separate from those CI runs. CI #10 and its indexed manifest
+apply only to `174e345`; later revisions need their own validation.
+
+M5.1 remains open. The owner conditionally accepted the F1/F2 **design**
+direction after draft v0.4: preserve M4 offline v1, use a versioned exclusive
+indexed-time checkpoint and separate historical reconciliation, bind data,
+read publication, evidence, checkpoint and ledger in one committed v2
+revision, and use distinct live v2 list/state routes, read-view digest and
+page-token namespace with explicit live v1 incompatibility responses. This
+does not validate a Wazuh source or authorize implementation. The v0.7
+exact-leaf enumeration and independent F7 state dimensions are acceptable
+design directions pending owner disposition and target validation.
+
+The v0.8 amendment proposes, but the owner has not yet approved, these
+additional decisions for a named single-node laboratory test profile:
+
+| Proposed choice | Review disposition and remaining gate |
+| --- | --- |
+| Live v2 detail route and generation-bound navigation; all three v1 imported-alert routes return explicit incompatibility 409 responses only in live mode | Resolves the v1 detail/read-population conflict at design level. Preserve offline v1 unchanged. Freeze exact v2 wire and access semantics and obtain owner approval before implementation. |
+| Authenticated authoritative preflight/PIT/postflight cluster-state and security guard for `BG-WAZUH-2.19.4-LAB-P1` | Testable fail-closed candidate, not proven scope attestation. Validate non-repeating state/epoch semantics, concrete UUID/PIT resolution, complete index inventory, effective authorization, absent DLS/FLS narrowing, and single-node topology on the selected build; reject admission if any assumption fails. |
+| Finite P1 request, partition, byte, staging, memory, deadline and cleanup ceilings | Candidate test parameters, not measured capability or host allocation. Validate enforcement, postflight/cleanup reserves and ambiguous-commit recovery under worst admitted work before operational approval. |
+| Bounded published view with separate retained archive and no automatic pilot deletion | Requires measured physical storage, identity/evidence growth, throughput, replay/revisit and recovery headroom plus a reviewed retention and privacy policy. A limited view must not imply archive completeness or erase acknowledged events. |
+
+M5 source schema and native-ID lifecycle, PIT and exact-leaf target behavior,
+dedicated least-privilege access, threat/network/log review and calibrated
+capacity remain admission gates. M4-D05 still prohibits automatic identity
+fallback. N-08 requires an implemented durable publication/recovery protocol
+and **process and host** crash testing before live integration: no
+acknowledged event may silently disappear. The M4-D04 timing exception applies
+only to the specified offline M4 baseline and does not extend to M5. P-07,
+P-08 and P-09 remain open. No live provider, M5.2/M5.3 work or final normative
+source-acquisition contract is approved here.

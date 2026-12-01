@@ -221,10 +221,12 @@ Wazuh completeness, durable crash recovery, deployment or production readiness.
 The M4.6c.1 read-only technical/security review inspected the committed diff
 and found no confirmed unremediated application defect within the offline
 scope; it did not rerun tests or grant organizational security signoff. The
-scoped M4/M5 disposition is in [decisions](decisions.md). Formal M4 closure
-still requires a reviewed documentation closeout commit, publication, its own
-manifest and CI validation. M5 implementation and live operation are not
-authorized by the implementation CI result.
+scoped M4/M5 disposition is in [decisions](decisions.md). The M4 documentation
+closeout was committed at `174e345`; a subsequent read-only GitHub Actions
+API check verified successful CI #10 run and step conclusions on that SHA.
+Detailed counts remain owner-reported because job logs returned HTTP 403.
+The owner formally closed M4 on 30 November 2026. M5 implementation and live
+operation remain separately unauthorized.
 
 ## Kubernetes checks (Control Plane)
 

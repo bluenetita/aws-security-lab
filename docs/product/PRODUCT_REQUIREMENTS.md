@@ -2,7 +2,7 @@
 
 Status: **proposed product requirements**, first issued 26 November 2026; the scoped M4/M5 disposition below is dated 30 November 2026. Requirements describe future release gates, not implemented rc4 behavior. The maturity levels and exclusions are defined in [Product Vision](PRODUCT_VISION.md) and [MVP Scope](MVP_SCOPE.md).
 
-**M4/M5 scoped disposition (30 November 2026):** M4 accepts the versioned offline contract, logical generation/cursor model and read-only API at `4da1fef`. Definitive Wazuh version/API selection, real source completeness, durable cursor/publication and crash recovery remain mandatory M5 gates before live integration. The target maturity of the requirements below is unchanged. The imported-alert UI in F-02 remains required for Technical Alpha and before dependent M6/M7 experience claims. See [roadmap](PRODUCT_ROADMAP.md) and [decisions](../decisions.md). Formal M4 closure awaits documentation validation.
+**M4/M5 scoped disposition (30 November 2026):** M4 accepts the versioned offline contract, logical generation/cursor model and read-only API at `4da1fef`. Definitive Wazuh version/API selection, real source completeness, durable cursor/publication and crash recovery remain mandatory M5 gates before live integration. The target maturity of the requirements below is unchanged. The imported-alert UI in F-02 remains required for Technical Alpha and before dependent M6/M7 experience claims. See [roadmap](PRODUCT_ROADMAP.md) and [decisions](../decisions.md). The owner formally closed M4 on 30 November 2026 after documentation closeout at `174e345`; M5.1 remains open.
 
 ## Functional requirements
 

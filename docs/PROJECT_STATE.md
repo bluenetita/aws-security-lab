@@ -1,6 +1,6 @@
 # BlueGuard project state
 
-State record: 30 November 2026. This file describes a versioned laboratory baseline, local source observations, and reported validation, not live infrastructure status. Read it with `AGENTS.md` at the start of a task. M3.4h GitHub Actions run and step conclusions were inspected through the public API in the prior task; detailed job logs returned HTTP 403. Earlier CI reports retain their stated provenance.
+State record: 30 November 2026. This file describes a versioned laboratory baseline, local source observations, and reported validation, not live infrastructure status. Read it with `AGENTS.md` at the start of a task. Read-only GitHub Actions API inspection on 30 November 2026 verified run metadata and job-step conclusions for M4 CI #9 and #10; detailed job logs returned HTTP 403. Test counts retain their stated owner-reported provenance.
 
 ## 1. Project identity and scope
 
@@ -13,7 +13,8 @@ The project owner reports management approval to proceed with product developmen
 | Item | Recorded state | Provenance |
 | --- | --- | --- |
 | Source version | `v0.5.0-rc4` | Repository documentation and project-owner confirmation. |
-| M4 implementation source baseline | `4da1fef5e63b0c4b099ac0db81576b7b0d43d7da` on `feat/m4-wazuh-alert-contract` | Fresh local Git inspection on 30 November 2026 found a clean checkout at this commit, parent `906f04c`. Owner-provided Git output reports remote publication and matching SHA; owner-provided CI #9 logs apply to this implementation commit. Documentation edits in progress are not covered by that manifest or CI. |
+| Current M4 documentation checkout | `174e34505c609f20dfe57eae25bd81ab14421c5a` on `feat/m4-wazuh-alert-contract` | Initial local Git inspection on 30 November 2026 found this HEAD and a clean tree before the present documentation edit. This is the M4 documentation closeout commit, not a new implementation or deployment. |
+| M4 implementation source baseline | `4da1fef5e63b0c4b099ac0db81576b7b0d43d7da` on `feat/m4-wazuh-alert-contract` | Fresh local Git inspection on 30 November 2026 found a clean checkout at this commit, parent `906f04c`. Owner-provided Git output reports remote publication and matching SHA; owner-provided CI #9 logs apply to this implementation commit. Later documentation revisions are outside that implementation manifest and CI. |
 | Prior M3.4 implementation baseline | `a2fee23329776d735060473d59d681ef2de07ea5` | Local Git inspection on 26 November 2026; prior M3.4h read-only remote check confirmed the same SHA. Historical M3 baseline, not the current M4 implementation. |
 | M4 design branch origin | `feat/m4-wazuh-alert-contract`, created from `906f04ca7c225df3b707d940903748e121808a9c` | Historical local Git inspection and branch creation on 26 November 2026, when M4 work was uncommitted. The parent baseline branch was `chore/consolidate-blueguard-rc4`. |
 | M3 documentation closeout commit | `906f04ca7c225df3b707d940903748e121808a9c` | Fresh local Git inspection on 26 November 2026; documentation commit after the last implementation baseline, not new runtime validation. Remote publication was not independently rechecked in offline M4.2. |
@@ -113,7 +114,7 @@ The final application suite passed **141/141**, **87 subtests**, one existing St
 
 M4-F18 is a documented unsigned-token limitation: clients can reconstruct tokens for other valid filters, limits, and eligible boundaries within the current generation. Server constraints on source, current generation UUID and digest, eligibility, page size, span, and decoding remain enforced. The new regression records permitted reconstruction and rejected server-limit violations. The default provider still returns no configured source, and the private API remains unauthenticated. Live integration must review access-log handling of query values and tokens. M4-F14 and BG-BUG-004/005 remain covered by earlier source and regression evidence. At this **local pre-commit acceptance** stage, no CI run for the M4 source existed yet; subsequent publication and CI #9 are recorded below.
 
-### M4 implementation publication, approval and closeout status (30 November 2026)
+### M4 implementation publication, approval and formal closure (30 November 2026)
 
 Owner-provided PowerShell Git output reports publication and local/remote SHA
 equality at `4da1fef`. The official Python checker reportedly verified 176/176
@@ -123,9 +124,12 @@ order. Owner-provided BlueGuard CI #9 logs, run `46447790163`, report exact
 checkout SHA, a successful 34-second workflow, 176/176 manifest checks, 41/41
 host tests in 0.102 seconds, 141 application tests and 87 subtests in 6.44
 seconds with one existing Starlette/HTTPX warning, successful QA/application
-image builds and Kustomize checks. The run was not independently queried in
-the offline closeout review. The 59/59 Zeek test result is separate local
-offline evidence and is absent from the current CI workflow.
+image builds and Kustomize checks. A subsequent read-only GitHub Actions API
+check verified that #9 was a successful push run on this branch at `4da1fef` and
+that the manifest, host suite, isolated regression, both image-build and
+Kustomize steps concluded successfully. The public job-log request returned
+HTTP 403, so exact test counts and warning text remain owner-reported. The
+59/59 Zeek result is separate local offline evidence and absent from CI.
 
 Robin William Orbitello, Developer, confirmed approval authority and approved
 M4-D01 through M4-D06, individual scoped P-01 through P-06 dispositions, and
@@ -137,9 +141,47 @@ attributable focused pre-implementation review, so that same authority
 approved a one-time timing exception for this exact offline baseline; the
 later M4.6c.1 review is not represented as retroactive compliance. Details,
 limits and residual risks are in [decisions](decisions.md). P-07 through P-09
-remain open. These unstaged documentation edits need separate review, manifest,
-authorized closeout commit, publication and CI validation. Formal M4 closure
-remains pending; M5 implementation and live operations are not authorized.
+remain open. The owner subsequently confirmed formal M4 closure on 30 November
+2026; this approval does not establish M5 readiness or extend the one-time M4
+security-review timing exception.
+
+CI #10 (`46458818139`) was independently verified through the read-only GitHub
+Actions API as a completed successful push run on this branch at the M4
+documentation closeout SHA `174e34505c609f20dfe57eae25bd81ab14421c5a`.
+The public job record shows successful source-manifest, host-suite, isolated
+application-regression, QA/application image-build and control-plane Kustomize
+steps. Detailed job logs returned HTTP 403. The reported 176/176 manifest
+checks, 41/41 host tests, 141 application tests with 87 subtests and existing
+Starlette/HTTPX warning are owner-provided counts, not independently verified
+from #10 logs. Neither CI run validates live Wazuh acquisition, AWS deployment
+or crash recovery. CI #10 and its indexed source manifest apply to `174e345`;
+later documentation revisions require their own manifest and attributable
+validation. Related closure-status corrections cover the root/application
+READMEs, changelog, verification guidance, limitations and product contracts.
+
+### M5.1 architecture status (30 November 2026)
+
+M5.1 is open. The owner conditionally accepted the F1/F2 design direction:
+a versioned exclusive indexed-time checkpoint, separate historical
+reconciliation, one committed revision, and distinct live v2 list/state,
+read-view digest and tokens while preserving M4 offline v1. The v0.8 amendment
+proposes a v2 detail route and live v1 detail incompatibility response,
+an authoritative preflight/PIT/postflight scope guard, and finite
+`BG-WAZUH-2.19.4-LAB-P1` test ceilings. These later choices are design
+proposals pending owner disposition, not implemented or experimentally
+validated contracts. F4 exact-leaf enumeration and F7 separate live state
+dimensions are acceptable design directions, subject to target and security
+validation. No final acquisition contract has been published in Git.
+
+Before source admission, prove target-version index/cluster-state continuity,
+PIT scope and authorized visibility (including DLS/FLS exclusions), schema and
+native-ID lifecycle, exact-leaf behavior, resource enforcement, sustainable
+replay/revisit and storage/retention headroom, and dedicated least-privilege
+access. M5 must implement durable publication/recovery and pass N-08 process
+and host crash tests before live integration; no acknowledged event may
+silently disappear. M4-D05 prohibits automatic identity fallback. The M4
+security-review timing exception does not apply to M5. No M5.2/M5.3 work or
+live provider activation is authorized by this design review.
 
 ## 5. Security posture
 
@@ -162,11 +204,11 @@ The API has no end-user authentication or authorization and must remain private.
 
 ## 7. Current development phase
 
-The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the new M4 source has no verified deployment. M2 product definition is completed and published per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation is accepted within the scoped 30 November owner approval at `4da1fef`; implementation publication and owner-reported CI #9 are complete. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have individual scoped approval; P-03 remains a candidate pending M5 source validation. P-07–P-09 remain open. There is no filesystem publisher, live collector, imported-alert UI, crash-durable cursor or live Wazuh path. This documentation reconciliation is unstaged and unvalidated by a closeout CI run; **formal M4 closure remains pending**. M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
+The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03 remains a candidate pending M5 source validation, and P-07–P-09 remain open. M5.1 is an open design and admission gate. There is no filesystem publisher, live collector, imported-alert UI, crash-durable cursor or live Wazuh path. M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
 
 ## 8. Next proposed milestones
 
-The consistently numbered product roadmap is in `docs/product/PRODUCT_ROADMAP.md`: M0 Consolidated Baseline, M1 Technical Asset Assessment, M2 Product Definition, M3 Baseline Verification, M4 Wazuh Alert Contract, M5 Wazuh Integration, M6 First Detection Pack, M7 Assurance Evolution, M8 Secure Product MVP, and M9 Private Beta. The approved scope amendment keeps M4 offline and transfers definitive Wazuh version/API selection, real completeness, operational bounds, durable publication/cursor persistence and crash recovery to mandatory M5 acceptance. N-08 remains a Technical Alpha requirement assigned to M5 validation. The imported-alert UI is still required for Technical Alpha and before dependent M6/M7 experience claims. M5 must additionally review access/network controls, credential and log handling, identity fallback if ever proposed, and boundary-load memory before real-source integration. Reproducible provisioning, dependency pinning, a controlled fresh AWS trace, and the `httpx`/`TestClient` warning remain open work. Formal M4 closure needs a separately authorized documentation commit, publication and attributable CI; no live operation is authorized by this plan.
+The consistently numbered product roadmap is in `docs/product/PRODUCT_ROADMAP.md`: M0 Consolidated Baseline, M1 Technical Asset Assessment, M2 Product Definition, M3 Baseline Verification, M4 Wazuh Alert Contract, M5 Wazuh Integration, M6 First Detection Pack, M7 Assurance Evolution, M8 Secure Product MVP, and M9 Private Beta. The approved scope amendment keeps M4 offline and transfers definitive Wazuh version/API selection, real completeness, operational bounds, durable publication/cursor persistence and crash recovery to mandatory M5 acceptance. N-08 requires process and host crash-recovery validation before live integration. The imported-alert UI is still required for Technical Alpha and before dependent M6/M7 experience claims. M5 must additionally review access/network controls, credential and log handling, native identity, and boundary-load memory before real-source integration; automatic identity fallback is prohibited. Reproducible provisioning, dependency pinning, a controlled fresh AWS trace, and the `httpx`/`TestClient` warning remain open work. Later documentation revisions require their own manifest and attributable validation; M4 closure authorizes no live operation.
 
 ## 9. Open architectural and product decisions
 
