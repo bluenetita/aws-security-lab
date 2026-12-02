@@ -1,4 +1,4 @@
-"""Offline WP-1A.1 SQLite foundation. No Manager reader or T1 delivery exists."""
+"""Offline synthetic Source Connector T0/T1 store. No Manager reader exists."""
 
 from __future__ import annotations
 
@@ -16,9 +16,17 @@ from pathlib import Path
 
 
 APPLICATION_ID = 0x42475343  # BGSC
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 CHECKPOINT_VERSION = 1
 SOURCE_TYPE = "synthetic_fixture_stream"
+SYNTHETIC_PROFILE = "synthetic-v1"
+SYNTHETIC_PROFILE_DIGEST = hashlib.sha256(b"blueguard.synthetic.v1").hexdigest()
+MAX_RECORD_BYTES = 65536
+MAX_SEGMENT_BYTES = 1048576
+MAX_PENDING_RECORDS = 10000
+MAX_LOGICAL_BYTES = 10485760
+MAX_WITNESS_RANGES = 10000
+MAX_RANGES_JSON_CHARS = 200000  # 10,000 pairs within a 1 MiB segment fit below this bound.
 _INSTANCE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$", re.ASCII)
 _SEGMENT = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$", re.ASCII)
 
@@ -45,6 +53,9 @@ class SyntheticSegment:
                 type(self.continuity) is not str or
                 self.continuity not in ("proven", "uncertain")):
             raise StoreError("invalid_synthetic_witness")
+        if (len(self.data) > MAX_SEGMENT_BYTES or
+                self.data.count(b"\n") > MAX_WITNESS_RANGES):
+            raise StoreError("invalid_synthetic_witness")
 
     @property
     def complete_ranges(self) -> tuple[tuple[int, int], ...]:
@@ -59,6 +70,45 @@ class SyntheticSegment:
     @property
     def digest(self) -> str:
         return hashlib.sha256(self.data).hexdigest()
+
+
+@dataclass(frozen=True)
+class SyntheticRecord:
+    """Bounded test-only physical record and canonical synthetic payload evidence."""
+
+    instance_id: str
+    epoch: int
+    segment: SyntheticSegment
+    byte_start: int
+    byte_end: int
+    record_ordinal: int
+    record_bytes: bytes
+    raw_sha256: str
+    canonical_payload: bytes
+    canonical_sha256: str
+    semantic_fingerprint: str
+    profile_digest: str = SYNTHETIC_PROFILE_DIGEST
+
+
+def _canonical_payload(payload: bytes) -> bool:
+    def unique_pairs(pairs):
+        value = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("duplicate key")
+            value[key] = item
+        return value
+
+    try:
+        decoded = json.loads(payload.decode("utf-8"), object_pairs_hook=unique_pairs,
+                             parse_constant=lambda _value: (_ for _ in ()).throw(ValueError()))
+        return (type(decoded) is dict and decoded.get("synthetic") is True and
+                decoded.get("source_type") == SOURCE_TYPE and
+                decoded.get("profile") == SYNTHETIC_PROFILE and
+                json.dumps(decoded, sort_keys=True, separators=(",", ":"),
+                           ensure_ascii=False, allow_nan=False).encode("utf-8") == payload)
+    except (UnicodeError, ValueError, TypeError, OverflowError, RecursionError):
+        return False
 
 
 SCHEMA = (
@@ -151,6 +201,47 @@ SCHEMA = (
         FOREIGN KEY (source_type, source_instance_id, segment_id)
             REFERENCES synthetic_witness (source_type, source_instance_id, segment_id)
     ) WITHOUT ROWID""",
+    """CREATE TABLE record_payload (
+        source_type TEXT NOT NULL,
+        source_instance_id TEXT NOT NULL,
+        source_event_id TEXT NOT NULL,
+        raw_record BLOB NOT NULL CHECK (length(raw_record) > 0),
+        canonical_payload BLOB NOT NULL CHECK (length(canonical_payload) > 0),
+        canonical_sha256 TEXT NOT NULL CHECK (
+            length(canonical_sha256) = 64 AND canonical_sha256 NOT GLOB '*[^0-9a-f]*'),
+        semantic_fingerprint TEXT NOT NULL CHECK (
+            length(semantic_fingerprint) = 64 AND semantic_fingerprint NOT GLOB '*[^0-9a-f]*'),
+        profile_digest TEXT NOT NULL CHECK (
+            length(profile_digest) = 64 AND profile_digest NOT GLOB '*[^0-9a-f]*'),
+        PRIMARY KEY (source_type, source_instance_id, source_event_id),
+        FOREIGN KEY (source_type, source_instance_id, source_event_id)
+            REFERENCES record_assignment (source_type, source_instance_id, source_event_id),
+        FOREIGN KEY (source_type, source_instance_id)
+            REFERENCES namespace (source_type, source_instance_id)
+    ) WITHOUT ROWID""",
+    """CREATE TABLE pending_delivery (
+        source_type TEXT NOT NULL,
+        source_instance_id TEXT NOT NULL,
+        source_event_id TEXT NOT NULL,
+        PRIMARY KEY (source_type, source_instance_id, source_event_id),
+        FOREIGN KEY (source_type, source_instance_id, source_event_id)
+            REFERENCES record_payload (source_type, source_instance_id, source_event_id)
+    ) WITHOUT ROWID""",
+    """CREATE TABLE acquisition_coverage (
+        source_type TEXT NOT NULL,
+        source_instance_id TEXT NOT NULL,
+        epoch INTEGER NOT NULL,
+        coverage_sequence INTEGER NOT NULL CHECK (coverage_sequence > 0),
+        checkpoint_version INTEGER NOT NULL CHECK (checkpoint_version = 1),
+        source_event_id TEXT NOT NULL,
+        next_byte INTEGER NOT NULL CHECK (next_byte > 0),
+        PRIMARY KEY (source_type, source_instance_id, epoch, coverage_sequence),
+        UNIQUE (source_type, source_instance_id, source_event_id),
+        FOREIGN KEY (source_type, source_instance_id, epoch)
+            REFERENCES stream_checkpoint (source_type, source_instance_id, epoch),
+        FOREIGN KEY (source_type, source_instance_id, source_event_id)
+            REFERENCES pending_delivery (source_type, source_instance_id, source_event_id)
+    ) WITHOUT ROWID""",
     """CREATE TABLE owner_state (
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
         database_incarnation TEXT NOT NULL,
@@ -170,7 +261,8 @@ SCHEMA = (
 )
 
 for _table in ("namespace", "synthetic_witness", "activation_intent",
-               "activation_completion", "record_assignment", "stream_checkpoint"):
+               "activation_completion", "record_assignment", "stream_checkpoint",
+               "record_payload", "pending_delivery", "acquisition_coverage"):
     for _verb in ("UPDATE", "DELETE"):
         SCHEMA += (
             f"CREATE TRIGGER immutable_{_table}_{_verb.lower()} "
@@ -186,10 +278,17 @@ _identity = {
     "stream_checkpoint": ("source_type", "source_instance_id", "epoch"),
     "record_assignment": ("source_type", "source_instance_id", "epoch",
                           "segment_id", "byte_start", "byte_end", "record_ordinal"),
+    "record_payload": ("source_type", "source_instance_id", "source_event_id"),
+    "pending_delivery": ("source_type", "source_instance_id", "source_event_id"),
+    "acquisition_coverage": ("source_type", "source_instance_id", "epoch", "coverage_sequence"),
 }
 for _table, _columns in _identity.items():
     _match = " AND ".join(f"old.{column} = NEW.{column}" for column in _columns)
     if _table == "record_assignment":
+        _match = (f"({_match}) OR (old.source_type = NEW.source_type AND "
+                  "old.source_instance_id = NEW.source_instance_id AND "
+                  "old.source_event_id = NEW.source_event_id)")
+    if _table == "acquisition_coverage":
         _match = (f"({_match}) OR (old.source_type = NEW.source_type AND "
                   "old.source_instance_id = NEW.source_instance_id AND "
                   "old.source_event_id = NEW.source_event_id)")
@@ -391,14 +490,19 @@ class LocalStore:
                    LEFT JOIN activation_completion AS c ON c.source_type=i.source_type
                      AND c.source_instance_id=i.source_instance_id AND c.epoch=i.epoch
                    LEFT JOIN stream_checkpoint AS p ON p.source_type=i.source_type
-                     AND p.source_instance_id=i.source_instance_id AND p.epoch=i.epoch""").fetchall()
+                     AND p.source_instance_id=i.source_instance_id AND p.epoch=i.epoch""")
+            witnesses = {}
             for row in rows:
-                _, _, _, b, segment, length, ranges_json, continuity, c, completed_segment, state, version, checkpoint_segment, next_byte, sequence = row
+                source_type, instance, epoch, b, segment, length, ranges_json, continuity, c, completed_segment, state, version, checkpoint_segment, next_byte, sequence = row
+                if (type(length) is not int or length > MAX_SEGMENT_BYTES or
+                        type(ranges_json) is not str or
+                        len(ranges_json) > MAX_RANGES_JSON_CHARS):
+                    raise StoreError("inconsistent_activation")
                 try:
                     ranges = json.loads(ranges_json)
                 except (TypeError, ValueError):
                     raise StoreError("inconsistent_activation") from None
-                if b > length or not isinstance(ranges, list):
+                if b > length or not isinstance(ranges, list) or len(ranges) > MAX_WITNESS_RANGES:
                     raise StoreError("inconsistent_activation")
                 prior_end = 0
                 for pair in ranges:
@@ -408,6 +512,7 @@ class LocalStore:
                             pair[1] > length):
                         raise StoreError("inconsistent_activation")
                     prior_end = pair[1]
+                witnesses[(source_type, instance, epoch, segment)] = (ranges, length, c)
                 if c is None:
                     if version is not None:
                         raise StoreError("inconsistent_activation")
@@ -417,17 +522,215 @@ class LocalStore:
                       next_byte != c or sequence != 0 or
                       c != next((start for start, _ in ranges if start >= b), None)):
                     raise StoreError("inconsistent_activation")
-            if conn.execute("SELECT 1 FROM record_assignment LIMIT 1").fetchone():
-                raise StoreError("t1_not_implemented")
+            self._validate_t1(witnesses)
             if conn.execute("SELECT 1 FROM activation_completion AS c LEFT JOIN activation_intent AS i USING (source_type, source_instance_id, epoch) WHERE i.epoch IS NULL LIMIT 1").fetchone():
                 raise StoreError("inconsistent_activation")
         except sqlite3.DatabaseError:
             raise StoreError("database_corrupt") from None
 
+    def _validate_t1(self, witnesses):
+        conn = self.connection
+        assignments = conn.execute("""SELECT a.source_type, a.source_instance_id,
+            a.epoch, a.segment_id, a.byte_start, a.byte_end, a.record_ordinal,
+            a.source_event_id, a.raw_sha256, p.raw_record, p.canonical_payload,
+            p.canonical_sha256, p.semantic_fingerprint, p.profile_digest,
+            n.profile_digest,
+            q.source_event_id, v.coverage_sequence, v.checkpoint_version,
+            v.next_byte
+            FROM record_assignment AS a
+            LEFT JOIN record_payload AS p USING (source_type, source_instance_id, source_event_id)
+            LEFT JOIN namespace AS n USING (source_type, source_instance_id)
+            LEFT JOIN pending_delivery AS q USING (source_type, source_instance_id, source_event_id)
+            LEFT JOIN acquisition_coverage AS v USING (source_type, source_instance_id, source_event_id)
+            ORDER BY a.source_type, a.source_instance_id, a.epoch, v.coverage_sequence""")
+        expected = {}
+        count = logical = 0
+        for row in assignments:
+            (source_type, instance, epoch, segment, start, end, ordinal, event_id,
+             raw_digest, raw, payload, payload_digest, fingerprint, profile,
+             namespace_profile, pending, sequence, version, next_byte) = row
+            key = (source_type, instance, epoch)
+            witness = witnesses.get((source_type, instance, epoch, segment))
+            if witness is None:
+                raise StoreError("inconsistent_acquisition")
+            ranges, segment_length, cut_c = witness
+            prior_sequence, prior_end = expected.get(key, (0, cut_c))
+            if (source_type != SOURCE_TYPE or cut_c is None or
+                    type(raw) is not bytes or type(payload) is not bytes or
+                    len(raw) > MAX_RECORD_BYTES or len(payload) > MAX_RECORD_BYTES or
+                    end > segment_length or ordinal >= len(ranges) or
+                    ranges[ordinal] != [start, end] or
+                    raw[-1:] != b"\n" or raw.count(b"\n") != 1 or
+                    len(raw) != end - start or
+                    hashlib.sha256(raw).hexdigest() != raw_digest or
+                    hashlib.sha256(payload).hexdigest() != payload_digest or
+                    not _canonical_payload(payload) or
+                    not isinstance(fingerprint, str) or
+                    not re.fullmatch(r"[0-9a-f]{64}", fingerprint) or
+                    profile != namespace_profile or profile != SYNTHETIC_PROFILE_DIGEST or
+                    pending != event_id or sequence != prior_sequence + 1 or
+                    version != CHECKPOINT_VERSION or start != prior_end or
+                    next_byte != end):
+                raise StoreError("inconsistent_acquisition")
+            expected[key] = (sequence, end)
+            count += 1
+            logical += len(raw) + len(payload)
+        for table in ("record_payload", "pending_delivery", "acquisition_coverage"):
+            if conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0] != count:
+                raise StoreError("inconsistent_acquisition")
+        if count > MAX_PENDING_RECORDS or logical > MAX_LOGICAL_BYTES:
+            raise StoreError("inconsistent_capacity")
+
+    def _validate_t1_tail(self, instance: str, epoch: int, cut_c: int):
+        """Check append state in the T1 transaction after the complete open audit."""
+        conn = self.connection
+        counts = tuple(conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+                       for table in ("record_assignment", "record_payload",
+                                     "pending_delivery", "acquisition_coverage"))
+        if len(set(counts)) != 1:
+            raise StoreError("inconsistent_acquisition")
+        count = counts[0]
+        logical = conn.execute("""SELECT coalesce(sum(length(raw_record)+length(canonical_payload)),0)
+                                  FROM record_payload""").fetchone()[0]
+        if count > MAX_PENDING_RECORDS or logical > MAX_LOGICAL_BYTES:
+            raise StoreError("inconsistent_capacity")
+        tail = conn.execute("""SELECT v.coverage_sequence, v.next_byte,
+                a.byte_end, p.source_event_id, q.source_event_id
+            FROM acquisition_coverage AS v
+            LEFT JOIN record_assignment AS a USING (source_type, source_instance_id, source_event_id)
+            LEFT JOIN record_payload AS p USING (source_type, source_instance_id, source_event_id)
+            LEFT JOIN pending_delivery AS q USING (source_type, source_instance_id, source_event_id)
+            WHERE v.source_type=? AND v.source_instance_id=? AND v.epoch=?
+            ORDER BY v.coverage_sequence DESC LIMIT 1""",
+            (SOURCE_TYPE, instance, epoch)).fetchone()
+        if tail is None:
+            if count:
+                raise StoreError("inconsistent_acquisition")
+            return count, logical, 0, cut_c
+        sequence, next_byte, assigned_end, payload_id, pending_id = tail
+        if (sequence != count or next_byte != assigned_end or
+                payload_id is None or pending_id != payload_id):
+            raise StoreError("inconsistent_acquisition")
+        return count, logical, sequence, next_byte
+
+    def acquire(self, record: SyntheticRecord) -> str:
+        """Commit one synthetic record, archive, pending entry and coverage together."""
+        if type(record) is not SyntheticRecord or type(record.segment) is not SyntheticSegment:
+            raise StoreError("invalid_record")
+        segment = record.segment
+        if (not _INSTANCE.fullmatch(record.instance_id) or
+                type(record.epoch) is not int or record.epoch < 1 or
+                any(type(value) is not int for value in
+                    (record.byte_start, record.byte_end, record.record_ordinal)) or
+                record.byte_start < 0 or record.byte_end <= record.byte_start or
+                record.record_ordinal < 0 or type(record.record_bytes) is not bytes or
+                type(record.canonical_payload) is not bytes or
+                len(segment.data) > MAX_SEGMENT_BYTES or
+                segment.data.count(b"\n") > MAX_WITNESS_RANGES or
+                len(record.record_bytes) > MAX_RECORD_BYTES or
+                len(record.canonical_payload) > MAX_RECORD_BYTES):
+            raise StoreError("invalid_record")
+        if (record.profile_digest != SYNTHETIC_PROFILE_DIGEST or
+                not _canonical_payload(record.canonical_payload)):
+            raise StoreError("unsupported_profile_or_payload")
+        ranges = segment.complete_ranges
+        submitted_ranges_json = json.dumps(ranges)
+        if len(submitted_ranges_json) > MAX_RANGES_JSON_CHARS:
+            raise StoreError("invalid_record")
+        if (segment.continuity != "proven" or
+                record.record_ordinal >= len(ranges) or
+                ranges[record.record_ordinal] !=
+                    (record.byte_start, record.byte_end) or
+                record.byte_end > len(segment.data) or
+                record.record_bytes != segment.data[record.byte_start:record.byte_end]):
+            raise StoreError("invalid_record_boundary")
+        if (record.raw_sha256 != hashlib.sha256(record.record_bytes).hexdigest() or
+                record.canonical_sha256 != hashlib.sha256(record.canonical_payload).hexdigest() or
+                type(record.semantic_fingerprint) is not str or
+                not re.fullmatch(r"[0-9a-f]{64}", record.semantic_fingerprint)):
+            raise StoreError("invalid_record_digest")
+
+        def action():
+            conn = self.connection
+            if conn.execute("SELECT recovery_required FROM owner_state WHERE singleton=1").fetchone() != (0,):
+                raise StoreError("declared_restore_blocked")
+            namespace = conn.execute("SELECT profile_digest FROM namespace WHERE source_type=? AND source_instance_id=?",
+                                     (SOURCE_TYPE, record.instance_id)).fetchone()
+            if namespace is None or namespace[0] != record.profile_digest:
+                raise StoreError("unsupported_profile_or_namespace")
+            activation = conn.execute("""SELECT c.cut_c, w.content_sha256,
+                w.byte_count, w.complete_ranges_json, w.continuity
+                FROM activation_completion AS c JOIN synthetic_witness AS w
+                USING (source_type, source_instance_id, segment_id)
+                WHERE c.source_type=? AND c.source_instance_id=? AND c.epoch=?
+                  AND c.segment_id=? AND c.state='active'""",
+                (SOURCE_TYPE, record.instance_id, record.epoch, segment.segment_id)).fetchone()
+            if activation is None:
+                raise StoreError("inactive_epoch")
+            cut_c, digest, length, ranges_json, continuity = activation
+            if (digest != segment.digest or length != len(segment.data) or
+                    ranges_json != submitted_ranges_json or
+                    continuity != "proven"):
+                raise StoreError("uncertain_continuity")
+            count, logical, sequence, next_byte = self._validate_t1_tail(
+                record.instance_id, record.epoch, cut_c)
+            previous = conn.execute("""SELECT a.epoch, a.source_event_id, a.byte_end,
+                a.record_ordinal, a.raw_sha256, p.raw_record, p.canonical_payload,
+                p.canonical_sha256, p.semantic_fingerprint, p.profile_digest,
+                q.source_event_id, v.coverage_sequence, v.next_byte
+                FROM record_assignment AS a LEFT JOIN record_payload AS p
+                USING (source_type, source_instance_id, source_event_id)
+                LEFT JOIN pending_delivery AS q USING (source_type, source_instance_id, source_event_id)
+                LEFT JOIN acquisition_coverage AS v USING (source_type, source_instance_id, source_event_id)
+                WHERE a.source_type=? AND a.source_instance_id=?
+                  AND a.segment_id=? AND a.byte_start=?""",
+                (SOURCE_TYPE, record.instance_id, segment.segment_id, record.byte_start)).fetchone()
+            if previous is not None:
+                (saved_epoch, event_id, end, ordinal, raw_digest, raw, payload, payload_digest,
+                 fingerprint, profile, pending, sequence, covered_end) = previous
+                if (saved_epoch != record.epoch or
+                    (end, ordinal, raw_digest, raw, payload, payload_digest,
+                     fingerprint, profile, pending, covered_end) !=
+                    (record.byte_end, record.record_ordinal, record.raw_sha256,
+                     record.record_bytes, record.canonical_payload,
+                     record.canonical_sha256, record.semantic_fingerprint,
+                     record.profile_digest, event_id, record.byte_end) or
+                    sequence is None):
+                    raise StoreError("conflicting_replay")
+                return event_id
+            if record.byte_start != next_byte:
+                raise StoreError("noncontiguous_acquisition")
+            if (count >= MAX_PENDING_RECORDS or
+                    logical + len(record.record_bytes) + len(record.canonical_payload) > MAX_LOGICAL_BYTES):
+                raise StoreError("capacity_exhausted")
+            event_id = new_source_event_id()
+            conn.execute("INSERT INTO record_assignment VALUES (?,?,?,?,?,?,?,?,?)",
+                         (SOURCE_TYPE, record.instance_id, record.epoch,
+                          segment.segment_id, record.byte_start, record.byte_end,
+                          record.record_ordinal, event_id, record.raw_sha256))
+            self._after_t1_write("record_assignment")
+            conn.execute("INSERT INTO record_payload VALUES (?,?,?,?,?,?,?,?)",
+                         (SOURCE_TYPE, record.instance_id, event_id, record.record_bytes,
+                          record.canonical_payload, record.canonical_sha256,
+                          record.semantic_fingerprint, record.profile_digest))
+            self._after_t1_write("record_payload")
+            conn.execute("INSERT INTO pending_delivery VALUES (?,?,?)",
+                         (SOURCE_TYPE, record.instance_id, event_id))
+            self._after_t1_write("pending_delivery")
+            conn.execute("INSERT INTO acquisition_coverage VALUES (?,?,?,?,?,?,?)",
+                         (SOURCE_TYPE, record.instance_id, record.epoch, sequence + 1,
+                          CHECKPOINT_VERSION, event_id, record.byte_end))
+            self._after_t1_write("acquisition_coverage")
+            return event_id
+        return self._transaction("t1", action)
+
     def _before_commit(self, _stage: str):
         pass
 
     def _after_commit(self, _stage: str):
+        pass
+
+    def _after_t1_write(self, _table: str):
         pass
 
     def _commit(self, stage: str):
@@ -460,9 +763,15 @@ class LocalStore:
 
     def begin_activation(self, instance_id: str, epoch: int, cut_b: int,
                          segment: SyntheticSegment):
-        if (type(epoch) is not int or epoch < 1 or type(cut_b) is not int or
+        if (type(segment) is not SyntheticSegment or
+                len(segment.data) > MAX_SEGMENT_BYTES or
+                segment.data.count(b"\n") > MAX_WITNESS_RANGES or
+                type(epoch) is not int or epoch < 1 or type(cut_b) is not int or
                 cut_b < 0 or cut_b > len(segment.data)):
             raise StoreError("invalid_activation_intent")
+        ranges_json = json.dumps(segment.complete_ranges)
+        if len(ranges_json) > MAX_RANGES_JSON_CHARS:
+            raise StoreError("invalid_synthetic_witness")
         def action():
             if not self.connection.execute("SELECT 1 FROM namespace WHERE source_type=? AND source_instance_id=?",
                                            (SOURCE_TYPE, instance_id)).fetchone():
@@ -472,13 +781,21 @@ class LocalStore:
                 raise StoreError("activation_already_defined")
             self.connection.execute("INSERT INTO synthetic_witness VALUES (?, ?, ?, 'synthetic', ?, ?, ?, ?)",
                                     (SOURCE_TYPE, instance_id, segment.segment_id, segment.digest,
-                                     len(segment.data), json.dumps(segment.complete_ranges), segment.continuity))
+                                     len(segment.data), ranges_json, segment.continuity))
             self.connection.execute("INSERT INTO activation_intent VALUES (?, ?, ?, ?, ?, 'synthetic')",
                                     (SOURCE_TYPE, instance_id, epoch, cut_b, segment.segment_id))
         self._transaction("t0a", action)
 
     def complete_activation(self, instance_id: str, epoch: int,
                             segment: SyntheticSegment) -> int:
+        if (type(segment) is not SyntheticSegment or
+                len(segment.data) > MAX_SEGMENT_BYTES or
+                segment.data.count(b"\n") > MAX_WITNESS_RANGES):
+            raise StoreError("invalid_synthetic_witness")
+        ranges = segment.complete_ranges
+        submitted_ranges_json = json.dumps(ranges)
+        if len(submitted_ranges_json) > MAX_RANGES_JSON_CHARS:
+            raise StoreError("invalid_synthetic_witness")
         def action():
             row = self.connection.execute("""SELECT i.cut_b, i.segment_id, w.content_sha256,
                 w.byte_count, w.complete_ranges_json, w.continuity
@@ -492,10 +809,10 @@ class LocalStore:
             b, segment_id, digest, length, ranges_json, continuity = row
             if (segment_id != segment.segment_id or digest != segment.digest or
                     length != len(segment.data) or
-                    ranges_json != json.dumps(segment.complete_ranges) or
+                    ranges_json != submitted_ranges_json or
                     continuity != "proven" or segment.continuity != "proven"):
                 raise StoreError("uncertain_continuity")
-            c = next((start for start, _ in segment.complete_ranges if start >= b), None)
+            c = next((start for start, _ in ranges if start >= b), None)
             if c is None:
                 raise StoreError("no_complete_boundary")
             if self.connection.execute("SELECT 1 FROM activation_completion WHERE source_type=? AND source_instance_id=? AND epoch=?",
@@ -511,7 +828,15 @@ class LocalStore:
     def activation_state(self, instance_id: str):
         self._check_directory()
         return self.connection.execute("""SELECT i.epoch, i.cut_b, i.segment_id,
-            c.cut_c, p.checkpoint_version, p.next_byte, p.coverage_sequence,
+            c.cut_c, p.checkpoint_version,
+            coalesce((SELECT v.next_byte FROM acquisition_coverage AS v
+                WHERE v.source_type=i.source_type AND
+                  v.source_instance_id=i.source_instance_id AND v.epoch=i.epoch
+                ORDER BY v.coverage_sequence DESC LIMIT 1), p.next_byte),
+            coalesce((SELECT max(v.coverage_sequence) FROM acquisition_coverage AS v
+                WHERE v.source_type=i.source_type AND
+                  v.source_instance_id=i.source_instance_id AND v.epoch=i.epoch),
+                p.coverage_sequence),
             c.state
             FROM activation_intent AS i
             LEFT JOIN activation_completion AS c USING (source_type, source_instance_id, epoch)

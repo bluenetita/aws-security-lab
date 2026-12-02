@@ -1,5 +1,57 @@
 # Verification matrix and read-only checks
 
+## WP-1A.2 focused security review remediation (2 December 2026)
+
+The independent reviewer reported archive integrity and 29/29 focused tests
+passing on Linux Python 3.13.5, then identified WP1A2-F01 through F03. Those
+results are reviewer-provided evidence, separate from the local runs below.
+The unstaged remediation retains schema version 2. Fresh local WSL Python
+3.12.3 runs used native Linux temporary SQLite storage and only harness-owned
+child processes. From the repository root:
+
+```bash
+python3 -B -m unittest discover -s tests/host_pipeline -p test_source_connector_local.py -q
+python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -q
+```
+
+The focused suite passed **32/32** and the full host suite **73/73**. From
+`applications/blueguard-api/`, the unchanged M4 suites passed **33/33** and
+**28/28** with the two commands in the prior WP-1A.2 section. `git diff
+--check` passed. The focused tests now cover 10,000 synthetic ranges, oversized
+construction and stored-witness refusal, one witness parse per startup audit,
+bounded T1 query behavior, embedded-LF archived raw refusal, identical-content
+distinct-position IDs and exact persisted-ID replay after post-commit process
+termination. These checks do not measure peak RSS, maximum-capacity throughput,
+host-power-loss durability or a live source.
+
+## WP-1A.2 offline synthetic T1 (2 December 2026)
+
+At clean pre-edit HEAD `0b9b133f72dc02304cacd3b384c660ce8a1d2e1e`,
+the owner authorized local synthetic implementation only. Fresh WSL Python
+3.12.3 runs from the repository root used native Linux temporary SQLite files:
+
+```bash
+python3 -B -m unittest discover -s tests/host_pipeline -p test_source_connector_local.py -q
+python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -q
+```
+
+The focused suite passed **29/29** (20 existing plus 9 new) and full host
+suite **70/70**. From `applications/blueguard-api/`, the unchanged M4 suites
+passed **33/33** and **28/28**:
+
+```bash
+python3 -B -m unittest discover -s tests -p test_imported_alerts.py -q
+python3 -B -m unittest discover -s tests -p test_imported_generation.py -q
+```
+
+The first focused run failed two old schema-version assertions, corrected
+before the passing run. The first M4 identity invocation from the repository
+root failed to import `app`; the application-directory rerun passed. Tests
+exercise rollback after each required T1 write, process exits before/after
+commit, replay, capacity and startup refusal. They do not prove host-power-loss
+durability, real Manager continuity, delivery or N-08. CI #13 is the
+owner-reported pre-edit baseline, not validation of these local changes.
+
 ## WP-1A.1 offline local foundation (2 December 2026)
 
 At pre-edit HEAD `241ade041495ce391aca1abe5337f74dfde1618d`, the owner

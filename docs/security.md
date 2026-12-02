@@ -46,6 +46,26 @@ or a rollback that also erases every independent witness. There is no source
 credential, network transport, central receipt or live Manager access in this
 slice. Focused security review and N-08 remain gates for later work.
 
+WP-1A.2 adds synthetic-only T1 in the same private store. It checks active
+epoch, segment witness, raw/payload digests, exact contiguous coverage and
+logical capacity inside one SQLite transaction. Startup refuses missing
+archive or pending membership, orphan rows, invalid digests and noncontiguous
+coverage. All acquired records stay pending. The 10,000-record and 10 MiB
+logical limits do not guarantee disk or journal headroom. The synthetic
+witness cannot prove real Manager continuity, and no transport, credential,
+receipt or authorization boundary was added. Same-owner tampering, full local
+rollback and host power loss remain unverified; independent security review
+is required before later integration.
+
+Focused WP-1A.2 remediation bounds synthetic witness range metadata before
+storage and on recovery, streams the complete startup acquisition audit, and
+checks T1 tail consistency and logical capacity inside each transaction.
+Recovery now rejects archived raw bytes with embedded LF inconsistent with one
+complete record. The witness stores a segment digest and ranges, not the full
+original segment; these checks do not prove arbitrary same-owner database
+tampering or universal provenance. The synthetic metadata cap and local tests
+do not establish real Manager admission or operational capacity.
+
 - End-user authentication/MFA, application authorization and multi-tenant isolation.
 - Production TLS termination, customer access gateway, network policy and end-to-end access auditing.
 - Backup/restore with recovery objectives, automated retention and secure data erasure.

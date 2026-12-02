@@ -490,3 +490,30 @@ unlink/recreate lock-file bypass and kernel-releases on process death; a databas
 flag alone would not exclude concurrent processes. DELETE/EXTRA follows the
 approved candidate while crash behavior remains unproved. Full T1, source
 continuity and rollback reconciliation still require separate review and tests.
+
+## WP-1A.2 synthetic atomic acquisition (2 December 2026)
+
+The owner authorized local synthetic T1 implementation on clean baseline
+`0b9b133`; staging, deployment and live access were not authorized. Schema
+version 2 is selected because the v1 assignment reservation has no payload,
+pending or acquisition-coverage relations. Automatic v1 migration is deferred:
+open refuses v1 explicitly. T1 uses the existing owner and DELETE/EXTRA
+connection. It appends one coverage row per acquired physical record instead
+of updating the immutable T0b checkpoint. This preserves the initial C and a
+recoverable sequence history at the cost of a growing ledger; future retention
+and migration need separate design. A single transaction binds ID, immutable
+provenance and raw digest, canonical payload and digest metadata, recovery
+archive, pending membership and contiguous coverage. Capacity is a logical
+admission limit, not a filesystem reservation. Replay requires the original
+assignment, archive, pending and coverage. Receipts, retirement, central
+delivery and source-specific continuity are deferred.
+
+Focused security review selected bounded synthetic witness metadata and a
+complete streaming audit on open, followed by transaction-local count,
+logical-byte and coverage-tail checks in T1. The alternative of repeating the
+full archive audit in every acquire amplified one range JSON value across all
+assignment rows and reparsed it per record. An unchecked cached counter was
+also rejected: T1 continues to derive capacity from persisted rows. The
+10,000-range and 200,000-character JSON caps cover the supported 10,000-record
+synthetic case within 1 MiB; they do not define a Manager policy. Schema
+version 2 is unchanged because no persisted field or constraint changed.

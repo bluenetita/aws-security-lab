@@ -178,7 +178,7 @@ storage, stream source type and live API remain M5.2/M5.3 decisions. N-08
 process/host crash tests are mandatory before separately authorized live
 integration. See [decisions](decisions.md) and [project state](PROJECT_STATE.md).
 
-The separately authorized WP-1A.1 early offline slice now provides a host-side
+The separately authorized WP-1A.1 early offline slice provides a host-side
 synthetic SQLite schema, exclusive local directory-inode owner lock, T0a intent
 and T0b completion/initial checkpoint. It does not read a Manager, persist a
 T1 assignment or pending payload, advance acquisition coverage, deliver to a
@@ -188,6 +188,26 @@ pre-existing state; ordinary open cannot recreate a missing directory or
 database. Startup recomputes the first eligible C, while composite foreign
 keys bind completion, checkpoint and assignment to the epoch's initial segment.
 See the [local module README](../infrastructure/blueguard-pipeline/source-connector/README.md).
+
+WP-1A.2 extends that offline synthetic store to schema version 2. One T1
+`BEGIN IMMEDIATE` transaction verifies a complete record against the recorded
+synthetic segment witness, active epoch, immutable source position and current
+contiguous coverage. It commits the opaque assignment, raw/canonical archive,
+pending membership and next versioned coverage row together. The original T0b
+checkpoint remains immutable; the append-only coverage ledger defines its
+current byte and sequence. Equivalent physical replay returns the same ID;
+equal bytes at a distinct valid position receive a different ID. No receipt,
+retirement, central ingestion or live source exists. Version 1 stores require
+a separately reviewed migration. See the [local module README](../infrastructure/blueguard-pipeline/source-connector/README.md).
+
+Focused WP-1A.2 remediation bounds the synthetic witness and range metadata
+before activation and on recovery. Startup parses each witness once and streams
+its assignment audit, checking ranges by ordinal and raw record framing. Each
+T1 transaction instead checks the active witness, assignment/coverage counts,
+logical byte total and latest coverage row before replay or append. The full
+archive audit runs on open; append-only triggers and the exclusive local owner
+preserve the audited state during ordinary transactions. This remains a
+synthetic-only local guarantee, subject to the same-owner tampering limit.
 
 ## Availability and data freshness
 

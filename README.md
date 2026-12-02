@@ -51,8 +51,23 @@ reader, T1 acquisition, central delivery, publication or live source type.
 One-time initialization is explicit; existing-store open refuses missing state.
 Recovery requires the first eligible synthetic record boundary, and composite
 foreign keys bind epoch and initial segment.
-M5.1/M5.2/M5.3 remain open, and the change is local and uncommitted pending
-review. See [project state](docs/PROJECT_STATE.md) for validation provenance.
+That earlier WP-1A.1 slice is part of the current committed baseline;
+M5.1/M5.2/M5.3 remain open. See [project state](docs/PROJECT_STATE.md) for
+validation provenance.
+
+## WP-1A.2 offline atomic acquisition — 2 December 2026
+
+WP-1A.2 adds offline synthetic-only T1 acquisition to the
+[host-side local module](infrastructure/blueguard-pipeline/source-connector/README.md).
+One SQLite transaction commits a physical-record ID, raw and canonical
+recovery archive, pending membership and contiguous coverage. Equivalent
+replay returns the original ID; all acquired records remain pending. The new
+schema version explicitly refuses version 1 without migration. No Manager
+reader, central receipt, publication or live source is added. See
+[project state](docs/PROJECT_STATE.md) for local validation and review status.
+Focused WP-1A.2 remediation bounds synthetic witness metadata, streams startup
+validation, and rejects malformed archived record framing. These source-level
+checks do not establish live Manager provenance or host-crash durability.
 
 ## Architecture
 

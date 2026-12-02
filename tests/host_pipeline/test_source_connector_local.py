@@ -1,6 +1,7 @@
 """WP-1A.1 synthetic local-store tests. SQLite files live on Linux /tmp in WSL."""
 
 import json
+import hashlib
 import os
 import signal
 import sqlite3
@@ -8,7 +9,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
+from dataclasses import replace
+from unittest.mock import patch
 
 from _support import ROOT
 
@@ -56,6 +60,26 @@ class LocalStoreTests(unittest.TestCase):
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 text=True)
 
+    def t1_store(self, segment=SEGMENT, cut_b=0):
+        store = self.create()
+        store.register_namespace(INSTANCE, local.SYNTHETIC_PROFILE_DIGEST)
+        store.begin_activation(INSTANCE, 1, cut_b, segment)
+        store.complete_activation(INSTANCE, 1, segment)
+        return store
+
+    def t1_record(self, ordinal=0, segment=SEGMENT, payload=None):
+        start, end = segment.complete_ranges[ordinal]
+        raw = segment.data[start:end]
+        if payload is None:
+            payload = {"profile": local.SYNTHETIC_PROFILE,
+                       "source_type": local.SOURCE_TYPE, "synthetic": True,
+                       "value": ordinal}
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return local.SyntheticRecord(
+            INSTANCE, 1, segment, start, end, ordinal, raw,
+            hashlib.sha256(raw).hexdigest(), canonical,
+            hashlib.sha256(canonical).hexdigest(), "f" * 64)
+
     def test_sqlite_settings_and_private_files(self):
         with self.create() as store:
             conn = store.connection
@@ -66,7 +90,7 @@ class LocalStoreTests(unittest.TestCase):
             self.assertEqual(conn.execute("PRAGMA trusted_schema").fetchone()[0], 0)
             self.assertEqual(conn.execute("PRAGMA recursive_triggers").fetchone()[0], 1)
             self.assertEqual(conn.execute("PRAGMA application_id").fetchone()[0], local.APPLICATION_ID)
-            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 1)
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], local.SCHEMA_VERSION)
         self.assertEqual(self.directory.stat().st_mode & 0o077, 0)
         self.assertEqual((self.directory / "local.sqlite3").stat().st_mode & 0o077, 0)
 
@@ -209,7 +233,7 @@ class LocalStoreTests(unittest.TestCase):
 
     def test_unsupported_and_inconsistent_schema_refused(self):
         with self.create() as store:
-            store.connection.execute("PRAGMA user_version=2")
+            store.connection.execute("PRAGMA user_version=1")
         self.assert_code("unsupported_schema", self.store)
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp) / "state"
@@ -272,7 +296,7 @@ Crash.create(sys.argv[1])
         with self.initialized(active=True, cut_b=1):
             pass
         database = self.directory / "local.sqlite3"
-        with sqlite3.connect(database) as conn:
+        with closing(sqlite3.connect(database)) as conn, conn:
             conn.execute("PRAGMA recursive_triggers=OFF")
             self.assertEqual(conn.execute("PRAGMA recursive_triggers").fetchone()[0], 0)
             conn.execute("INSERT INTO record_assignment VALUES (?,?,?,?,?,?,?,?,?)",
@@ -307,7 +331,7 @@ Crash.create(sys.argv[1])
     def test_declared_restore_cannot_be_replaced_from_separate_connection(self):
         store = self.initialized(intent=True)
         store.declare_restore()
-        with sqlite3.connect(self.directory / "local.sqlite3") as conn:
+        with closing(sqlite3.connect(self.directory / "local.sqlite3")) as conn, conn:
             conn.execute("PRAGMA recursive_triggers=OFF")
             owner = conn.execute("SELECT * FROM owner_state").fetchone()
             for values in (owner, (1, owner[1], 0, None)):
@@ -371,7 +395,7 @@ Crash.create(sys.argv[1])
         store = self.initialized(intent=True)
         store.declare_restore()
         self.assert_code("owner_closed", lambda: store.activation_state(INSTANCE))
-        with sqlite3.connect(self.directory / "local.sqlite3") as connection:
+        with closing(sqlite3.connect(self.directory / "local.sqlite3")) as connection, connection:
             with self.assertRaises(sqlite3.IntegrityError):
                 connection.execute("UPDATE owner_state SET recovery_required=0, recovery_reason=NULL")
         self.assert_code("declared_restore_blocked", self.store)
@@ -406,6 +430,256 @@ else: s.complete_activation("synthetic-manager-1",1,g)
                             else:
                                 self.assertEqual(state[3] is not None, moment == "after")
                                 self.assertEqual(state[5], 2 if moment == "after" else None)
+
+
+class T1Tests(unittest.TestCase):
+    setUp = LocalStoreTests.setUp
+    store = LocalStoreTests.store
+    create = LocalStoreTests.create
+    assert_code = LocalStoreTests.assert_code
+    child = LocalStoreTests.child
+    t1_store = LocalStoreTests.t1_store
+    t1_record = LocalStoreTests.t1_record
+
+    def tamper(self, table, verb, statement):
+        trigger = f"immutable_{table}_{verb}"
+        with closing(sqlite3.connect(self.directory / "local.sqlite3")) as conn, conn:
+            conn.execute(f"DROP TRIGGER {trigger}")
+            conn.execute(statement)
+            conn.execute(next(s for s in local.SCHEMA if s.startswith(
+                f"CREATE TRIGGER {trigger} ")))
+    def test_acquire_reopen_and_replay(self):
+        record = self.t1_record()
+        with self.t1_store() as store:
+            event_id = store.acquire(record)
+            self.assertRegex(event_id, r"^se_[0-9a-f]{32}$")
+            self.assertEqual(store.acquire(record), event_id)
+            self.assertEqual(store.connection.execute("SELECT count(*) FROM pending_delivery").fetchone()[0], 1)
+            self.assertEqual(store.connection.execute("SELECT coverage_sequence,next_byte FROM acquisition_coverage").fetchone(), (1, 2))
+            self.assertEqual(store.activation_state(INSTANCE)[5:7], (2, 1))
+        with self.store() as store:
+            self.assertEqual(store.acquire(record), event_id)
+            self.assertEqual(store.connection.execute("SELECT count(*) FROM record_assignment").fetchone()[0], 1)
+
+    def test_equal_content_distinct_positions_and_conflicts(self):
+        segment = local.SyntheticSegment("same", b"x\nx\n")
+        with self.t1_store(segment) as store:
+            same_payload = {"profile": local.SYNTHETIC_PROFILE,
+                            "source_type": local.SOURCE_TYPE, "synthetic": True,
+                            "value": "identical"}
+            first = self.t1_record(0, segment, same_payload)
+            second = self.t1_record(1, segment, same_payload)
+            self.assertEqual((first.record_bytes, first.canonical_payload, first.semantic_fingerprint),
+                             (second.record_bytes, second.canonical_payload, second.semantic_fingerprint))
+            self.assertNotEqual(store.acquire(first), store.acquire(second))
+            for changed in (replace(first, record_bytes=b"y\n", raw_sha256=hashlib.sha256(b"y\n").hexdigest()),
+                            self.t1_record(0, segment, {"profile": local.SYNTHETIC_PROFILE,
+                                    "source_type": local.SOURCE_TYPE, "synthetic": True, "value": "changed"}),
+                            replace(first, semantic_fingerprint="e" * 64)):
+                with self.assertRaises(local.StoreError):
+                    store.acquire(changed)
+            self.assertEqual(store.connection.execute("SELECT count(*) FROM pending_delivery").fetchone()[0], 2)
+
+    def test_witness_bounds_and_existing_oversized_state(self):
+        at_byte_limit = local.SyntheticSegment(
+            "at-byte-limit", b"x\n" + b"x" * (local.MAX_SEGMENT_BYTES - 2))
+        self.assertEqual(len(at_byte_limit.data), local.MAX_SEGMENT_BYTES)
+        dense = local.SyntheticSegment("dense", b"x\n" * local.MAX_WITNESS_RANGES)
+        with self.t1_store(dense):
+            pass
+        with self.store():
+            pass
+        self.assert_code("invalid_synthetic_witness", lambda: local.SyntheticSegment(
+            "too-large", b"x" * (local.MAX_SEGMENT_BYTES + 1)))
+        self.assert_code("invalid_synthetic_witness", lambda: local.SyntheticSegment(
+            "too-many-ranges", b"x\n" * (local.MAX_WITNESS_RANGES + 1)))
+        with closing(sqlite3.connect(self.directory / "local.sqlite3")) as conn, conn:
+            statement = next(s for s in local.SCHEMA if s.startswith(
+                "CREATE TRIGGER immutable_synthetic_witness_update "))
+            conn.execute("DROP TRIGGER immutable_synthetic_witness_update")
+            conn.execute("UPDATE synthetic_witness SET byte_count=?",
+                         (local.MAX_SEGMENT_BYTES + 1,))
+            conn.execute(statement)
+        self.assert_code("inconsistent_activation", self.store)
+
+        with tempfile.TemporaryDirectory() as temp:
+            self.directory = Path(temp) / "state"
+            with self.t1_store(local.SyntheticSegment("short", b"x\n")):
+                pass
+            with closing(sqlite3.connect(self.directory / "local.sqlite3")) as conn, conn:
+                statement = next(s for s in local.SCHEMA if s.startswith(
+                    "CREATE TRIGGER immutable_synthetic_witness_update "))
+                conn.execute("DROP TRIGGER immutable_synthetic_witness_update")
+                conn.execute("UPDATE synthetic_witness SET complete_ranges_json=?",
+                             (" " * (local.MAX_RANGES_JSON_CHARS + 1),))
+                conn.execute(statement)
+            self.assert_code("inconsistent_activation", self.store)
+
+    def test_dense_witness_is_parsed_once_and_t1_checks_are_bounded(self):
+        dense = local.SyntheticSegment("dense", b"x\n" * local.MAX_WITNESS_RANGES)
+        with self.t1_store(dense) as store:
+            for ordinal in range(12):
+                store.acquire(self.t1_record(ordinal, dense))
+        with self.store() as store:
+            statements = []
+            store.connection.set_trace_callback(statements.append)
+            with patch.object(local.json, "loads", wraps=local.json.loads) as loads:
+                store._validate()
+                self.assertEqual(loads.call_count, 13)  # One witness, 12 canonical payloads.
+                loads.reset_mock()
+                statements.clear()
+                store.acquire(self.t1_record(12, dense))
+                self.assertEqual(loads.call_count, 1)  # New canonical payload only.
+            store.connection.set_trace_callback(None)
+            self.assertFalse(any("w.complete_ranges_json" in sql and
+                                 "record_assignment" in sql for sql in statements))
+            self.assertFalse(any("ORDER BY a.source_type" in sql for sql in statements))
+            self.assertEqual(store.connection.execute(
+                "SELECT count(*) FROM acquisition_coverage").fetchone()[0], 13)
+
+    def test_embedded_newline_in_archived_raw_record_refused_on_reopen(self):
+        segment = local.SyntheticSegment("framing", b"ab\n")
+        with self.t1_store(segment) as store:
+            store.acquire(self.t1_record(0, segment))
+        digest = hashlib.sha256(b"a\n\n").hexdigest()
+        self.tamper("record_payload", "update",
+                    "UPDATE record_payload SET raw_record=x'610a0a'")
+        self.tamper("record_assignment", "update",
+                    f"UPDATE record_assignment SET raw_sha256='{digest}'")
+        self.assert_code("inconsistent_acquisition", self.store)
+
+    def test_gap_overlap_invalid_and_oversized_refused(self):
+        with self.t1_store() as store:
+            first, second, third = (self.t1_record(i) for i in range(3))
+            for bad in (second, third, replace(first, byte_end=3),
+                        replace(first, record_bytes=b"a"),
+                        replace(first, raw_sha256="0" * 64),
+                        replace(first, canonical_sha256="0" * 64),
+                        replace(first, canonical_payload=b'{"synthetic":true}'),
+                        replace(first, canonical_payload=b'{"synthetic":true,"synthetic":true}'),
+                        replace(first, profile_digest="0" * 64),
+                        replace(first, segment=local.SyntheticSegment("synthetic-segment-1", b"a\nbb\npartial")),
+                        replace(first, segment=local.SyntheticSegment(SEGMENT.segment_id, SEGMENT.data, "uncertain"))):
+                with self.assertRaises(local.StoreError):
+                    store.acquire(bad)
+            self.assertEqual(store.connection.execute("SELECT count(*) FROM record_assignment").fetchone()[0], 0)
+            self.assertEqual(store.acquire(first)[:3], "se_")
+            with self.assertRaises(local.StoreError):
+                store.acquire(third)
+        large = local.SyntheticSegment("large", b"x" * (local.MAX_RECORD_BYTES + 1) + b"\n")
+        with tempfile.TemporaryDirectory() as temp:
+            self.directory = Path(temp) / "state"
+            with self.t1_store(large) as store:
+                self.assert_code("invalid_record", lambda: store.acquire(self.t1_record(0, large)))
+
+    def test_namespace_epoch_capacity_and_restore(self):
+        with self.t1_store() as store:
+            first = self.t1_record()
+            for bad in (replace(first, instance_id="other"), replace(first, epoch=2)):
+                with self.assertRaises(local.StoreError):
+                    store.acquire(bad)
+            old_count = local.MAX_PENDING_RECORDS
+            old_bytes = local.MAX_LOGICAL_BYTES
+            try:
+                local.MAX_PENDING_RECORDS = 0
+                self.assert_code("capacity_exhausted", lambda: store.acquire(first))
+                local.MAX_PENDING_RECORDS = old_count
+                local.MAX_LOGICAL_BYTES = len(first.record_bytes) + len(first.canonical_payload) - 1
+                self.assert_code("capacity_exhausted", lambda: store.acquire(first))
+            finally:
+                local.MAX_PENDING_RECORDS = old_count
+                local.MAX_LOGICAL_BYTES = old_bytes
+            self.assertEqual(store.connection.execute("SELECT count(*) FROM record_assignment").fetchone()[0], 0)
+            store.declare_restore()
+        self.assert_code("declared_restore_blocked", self.store)
+
+    def test_missing_coverage_and_invalid_checkpoint_refused(self):
+        with self.t1_store() as store:
+            store.acquire(self.t1_record())
+        self.tamper("acquisition_coverage", "delete", "DELETE FROM acquisition_coverage")
+        self.assert_code("inconsistent_acquisition", self.store)
+
+    def test_payload_pending_and_sequence_recovery_refusal(self):
+        for table, verb, statement in (
+            ("record_payload", "delete", "DELETE FROM record_payload"),
+            ("pending_delivery", "delete", "DELETE FROM pending_delivery"),
+            ("record_payload", "update", "UPDATE record_payload SET canonical_sha256='" + "0" * 64 + "'"),
+            ("acquisition_coverage", "update", "UPDATE acquisition_coverage SET next_byte=99"),
+            ("acquisition_coverage", "update", "UPDATE acquisition_coverage SET coverage_sequence=2"),
+        ):
+            with self.subTest(table=table, statement=statement):
+                with tempfile.TemporaryDirectory() as temp:
+                    self.directory = Path(temp) / "state"
+                    with self.t1_store() as store:
+                        store.acquire(self.t1_record())
+                    self.tamper(table, verb, statement)
+                    with self.assertRaises(local.StoreError):
+                        self.store()
+
+    def test_orphan_pending_refused(self):
+        with self.t1_store():
+            pass
+        with closing(sqlite3.connect(self.directory / "local.sqlite3")) as conn, conn:
+            conn.execute("INSERT INTO pending_delivery VALUES (?,?,?)",
+                         (local.SOURCE_TYPE, INSTANCE, local.new_source_event_id()))
+        self.assert_code("foreign_key_violation", self.store)
+
+    def test_failure_after_each_required_write_rolls_back(self):
+        with self.t1_store():
+            pass
+        for table in ("record_assignment", "record_payload", "pending_delivery", "acquisition_coverage"):
+            with self.subTest(table=table):
+                class Fail(local.LocalStore):
+                    def _after_t1_write(self, written):
+                        if written == table:
+                            raise RuntimeError("injected")
+                with Fail(self.directory) as store:
+                    with self.assertRaises(RuntimeError):
+                        store.acquire(self.t1_record())
+                    for target in ("record_assignment", "record_payload", "pending_delivery", "acquisition_coverage"):
+                        self.assertEqual(store.connection.execute(f"SELECT count(*) FROM {target}").fetchone()[0], 0)
+                with self.store() as store:
+                    self.assertEqual(store.activation_state(INSTANCE)[5:7], (0, 0))
+
+    def test_transaction_failure_and_process_exit(self):
+        record = self.t1_record()
+        with self.t1_store() as store:
+            class Fail(local.LocalStore):
+                def _before_commit(self, stage):
+                    if stage == "t1":
+                        raise RuntimeError("injected")
+            # The protected transaction rolls back every inserted row.
+        with Fail(self.directory) as store:
+            with self.assertRaises(RuntimeError):
+                store.acquire(record)
+            for table in ("record_assignment", "record_payload", "pending_delivery", "acquisition_coverage"):
+                self.assertEqual(store.connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0], 0)
+        code = '''import os,sys,hashlib,json,blueguard_local_store as m
+class Crash(m.LocalStore):
+ def _before_commit(self,stage):
+  if stage=="t1" and sys.argv[2]=="before": os._exit(47)
+ def _after_commit(self,stage):
+  if stage=="t1" and sys.argv[2]=="after": os._exit(47)
+s=Crash(sys.argv[1]); g=m.SyntheticSegment("synthetic-segment-1",b"a\\nbb\\nccc\\n"); p=json.dumps({"profile":m.SYNTHETIC_PROFILE,"source_type":m.SOURCE_TYPE,"synthetic":True,"value":0},sort_keys=True,separators=(",",":")).encode(); r=m.SyntheticRecord("synthetic-manager-1",1,g,0,2,0,b"a\\n",hashlib.sha256(b"a\\n").hexdigest(),p,hashlib.sha256(p).hexdigest(),"f"*64); s.acquire(r)
+'''
+        for moment in ("before", "after"):
+            with self.subTest(moment=moment):
+                with tempfile.TemporaryDirectory() as temp:
+                    self.directory = Path(temp) / "state"
+                    with self.t1_store():
+                        pass
+                    child = self.child(code, moment)
+                    out, err = child.communicate(timeout=10)
+                    self.assertEqual((child.returncode, out, err), (47, "", ""))
+                    with self.store() as store:
+                        count = store.connection.execute("SELECT count(*) FROM record_assignment").fetchone()[0]
+                        self.assertEqual(count, int(moment == "after"))
+                        persisted = store.connection.execute(
+                            "SELECT source_event_id FROM record_assignment").fetchone()
+                        event_id = store.acquire(record)
+                        self.assertRegex(event_id, r"^se_[0-9a-f]{32}$")
+                        if moment == "after":
+                            self.assertEqual(event_id, persisted[0])
 
 
 if __name__ == "__main__":
