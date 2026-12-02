@@ -178,6 +178,17 @@ storage, stream source type and live API remain M5.2/M5.3 decisions. N-08
 process/host crash tests are mandatory before separately authorized live
 integration. See [decisions](decisions.md) and [project state](PROJECT_STATE.md).
 
+The separately authorized WP-1A.1 early offline slice now provides a host-side
+synthetic SQLite schema, exclusive local directory-inode owner lock, T0a intent
+and T0b completion/initial checkpoint. It does not read a Manager, persist a
+T1 assignment or pending payload, advance acquisition coverage, deliver to a
+receiver or publish an API revision. Its synthetic witness and internal source
+type are not admitted stream evidence. Initialization is explicit and refuses
+pre-existing state; ordinary open cannot recreate a missing directory or
+database. Startup recomputes the first eligible C, while composite foreign
+keys bind completion, checkpoint and assignment to the epoch's initial segment.
+See the [local module README](../infrastructure/blueguard-pipeline/source-connector/README.md).
+
 ## Availability and data freshness
 
 There is one application replica, local hostPath data and node-local OCI images. The workload is not highly available and does not automatically fail over to another node. Collector and publisher execute approximately once per minute; the Zeek connection view refreshes at 30-second intervals and the Quality Gate at 60-second intervals when active. These are periodic snapshots, not continuous streaming.

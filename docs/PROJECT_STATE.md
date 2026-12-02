@@ -1,6 +1,6 @@
 # BlueGuard project state
 
-State record: 2 December 2026. This file describes a versioned laboratory baseline, local source observations, and reported validation, not live infrastructure status. Read it with `AGENTS.md` at the start of a task. Read-only GitHub Actions API inspection on 30 November 2026 verified run metadata and job-step conclusions for M4 CI #9 and #10; detailed job logs returned HTTP 403. Test counts retain their stated owner-reported provenance. The M5.1 Source Connector rebaseline is documentation-only and does not change the implemented source or validate a live feed.
+State record: 2 December 2026. This file describes a versioned laboratory baseline, local source observations, and reported validation, not live infrastructure status. Read it with `AGENTS.md` at the start of a task. Read-only GitHub Actions API inspection on 30 November 2026 verified run metadata and job-step conclusions for M4 CI #9 and #10; detailed job logs returned HTTP 403. Test counts retain their stated owner-reported provenance. The M5.1 Source Connector rebaseline is documentation-only and does not change the implemented source or validate a live feed. A later owner-authorized WP-1A.1 early offline slice is recorded below; it does not admit a source or close M5.1/M5.2/M5.3.
 
 ## 1. Project identity and scope
 
@@ -13,7 +13,8 @@ The project owner reports management approval to proceed with product developmen
 | Item | Recorded state | Provenance |
 | --- | --- | --- |
 | Source version | `v0.5.0-rc4` | Repository documentation and project-owner confirmation. |
-| Current documentation checkout | `63b6a62bfd508fe86c1cdda981261e90fd246b8e` on `feat/m4-wazuh-alert-contract` | Local Git inspection on 2 December 2026 found this HEAD and a clean tree before the present documentation edit. Earlier M4 documentation closeout `174e345` and its CI #10 remain distinct; neither CI run validates this unstaged rebaseline. |
+| Prior documentation rebaseline checkout | `63b6a62bfd508fe86c1cdda981261e90fd246b8e` on `feat/m4-wazuh-alert-contract` | Local Git inspection on 2 December 2026 found this HEAD and a clean tree before the present documentation edit. Earlier M4 documentation closeout `174e345` and its CI #10 remain distinct; neither CI run validates this unstaged rebaseline. |
+| WP-1A.1 pre-edit checkout | `241ade041495ce391aca1abe5337f74dfde1618d` on `feat/m4-wazuh-alert-contract` | Fresh local Git inspection on 2 December 2026 found a clean tree and matching requested HEAD before the uncommitted WP-1A.1 edits. CI #12 SUCCESS is owner-supplied baseline information, not independently queried here. |
 | M4 implementation source baseline | `4da1fef5e63b0c4b099ac0db81576b7b0d43d7da` on `feat/m4-wazuh-alert-contract` | Fresh local Git inspection on 30 November 2026 found a clean checkout at this commit, parent `906f04c`. Owner-provided Git output reports remote publication and matching SHA; owner-provided CI #9 logs apply to this implementation commit. Later documentation revisions are outside that implementation manifest and CI. |
 | Prior M3.4 implementation baseline | `a2fee23329776d735060473d59d681ef2de07ea5` | Local Git inspection on 26 November 2026; prior M3.4h read-only remote check confirmed the same SHA. Historical M3 baseline, not the current M4 implementation. |
 | M4 design branch origin | `feat/m4-wazuh-alert-contract`, created from `906f04ca7c225df3b707d940903748e121808a9c` | Historical local Git inspection and branch creation on 26 November 2026, when M4 work was uncommitted. The parent baseline branch was `chore/consolidate-blueguard-rc4`. |
@@ -247,6 +248,43 @@ and separately authorized live integration are later distinct gates. M5.1
 feasibility alone proves neither implemented durability nor admission. M5.1 remains open; the
 eight-phase M5 sequence is in [product roadmap](product/PRODUCT_ROADMAP.md).
 
+### WP-1A.1 early offline local foundation (2 December 2026)
+
+The project owner authorized only WP-1A.1 after reporting independent review of
+the retained revised architecture candidate. Local uncommitted source under
+`infrastructure/blueguard-pipeline/source-connector/` implements a synthetic
+SQLite schema, private Linux directory-inode owner lock, T0a intent and T0b
+completion/initial checkpoint, startup integrity checks and a declared-restore
+block. Focused review remediation on 2 December separated one-time creation
+from existing-store open, added replacement guards and recursive triggers,
+required the exact first eligible synthetic C on recovery, and bound epoch to
+initial segment through composite foreign keys. The assignment table also has
+cross-epoch source-ID and physical-position constraints. No assignment,
+pending payload or acquisition checkpoint advancement is written by the public
+API; those belong to WP-1A.2 T1. The source type is internal synthetic fixture
+scope, not `wazuh_manager_alert_stream` registration.
+
+Fresh offline WSL Python 3.12.3 focused tests on native Linux temporary
+storage passed 13/13 on 2 December 2026, including harness-owned process
+termination before and after T0a/T0b commit and competing-owner refusal. The
+full host suite passed 54/54, and the unchanged M4 identity/generation suites
+passed 61/61 in the same WSL environment. These are process-level synthetic
+results only, not host-power-loss, source continuity, transport, central
+commit or N-08 validation. The owner-reported CI #12 result predates these
+uncommitted changes. M5.1, M5.2 and M5.3 remain open; WP-1A.2, live access and
+deployment are not authorized by this slice. The review artifact is retained
+outside Git; the staged manifest awaits separately authorized staging.
+
+After independent reviewer findings WP1A1-F01 through F04, fresh local WSL
+Python 3.12.3 remediation tests on 2 December 2026 passed **20/20** focused
+and **61/61** full host tests on native Linux temporary storage. The unchanged
+M4 identity and generation suites passed **33/33** and **28/28**, respectively.
+An initial broad `test_imported_*.py` collection failed because it also loaded
+the pytest-only API test and the system Python lacks pytest; the two requested
+M4 modules were subsequently run explicitly and passed. These uncommitted
+source-level results do not replace the earlier 13/54 counts or CI #12 and do
+not establish host-crash durability, adversarial tamper resistance or N-08.
+
 ## 5. Security posture
 
 Documented controls include source-bound Ed25519 SSH ingestion, a pinned server host key, a forced receiver command, separation of the private ingestion store from the published read-only snapshot, and a container configured for non-root execution with a read-only root filesystem, dropped capabilities, no privilege escalation, `RuntimeDefault` seccomp, disabled service-account token automount, and a read-only telemetry mount. The CI workflow grants read-only repository permissions and does not persist checkout credentials.
@@ -266,9 +304,11 @@ The API has no end-user authentication or authorization and must remain private.
 - The committed M4 reference model provides logical in-memory generation/cursor atomicity only. Read-only HTTP routes have no configured imported source by default. There is still no durable publisher, process/host crash recovery, live Wazuh query-completeness proof, calibrated retention/replay horizon, imported-alert UI or live API data path. The full rc4 application regression passed locally and in owner-reported CI #9 at `4da1fef`.
 - M4.4a keeps a 10 MiB serialized-generation cap but materializes JSON before measuring it; process RSS amplification is unmeasured. The source-order field and real completeness proof remain M5 work. The M4.5 unsigned page token is navigation data, not an authorization control; the private unauthenticated lab posture remains mandatory.
 
+- WP-1A.1 provides only an offline synthetic local schema and T0 activation foundation. It has no durable T1 acquisition, delivery coverage, receiver, receipt, publisher or admitted Manager source. Declared restore blocks reopening; undetectable rollback of all local evidence, same-owner or privileged database/schema tampering, host-crash durability and capacity qualification remain unresolved.
+
 ## 7. Current development phase
 
-The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03's Indexer interface remains a historical candidate, while SC-D01–SC-D10 prioritize a Source Connector candidate pending M5.1 feasibility and later operational admission. P-07–P-09 remain open. M5.1 is an open feasibility and architecture-direction gate. There is no filesystem publisher, live collector, imported-alert UI, crash-durable cursor or live Wazuh path. M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
+The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03's Indexer interface remains a historical candidate, while SC-D01–SC-D10 prioritize a Source Connector candidate pending M5.1 feasibility and later operational admission. P-07–P-09 remain open. M5.1 is an open feasibility and architecture-direction gate. There is no filesystem publisher, live collector, imported-alert UI, crash-durable cursor or live Wazuh path. Only the separately approved offline WP-1A.1 slice is authorized; further M5 implementation and live integration are not. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
 
 ## 8. Next proposed milestones
 

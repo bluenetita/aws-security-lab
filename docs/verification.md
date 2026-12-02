@@ -1,5 +1,49 @@
 # Verification matrix and read-only checks
 
+## WP-1A.1 offline local foundation (2 December 2026)
+
+At pre-edit HEAD `241ade041495ce391aca1abe5337f74dfde1618d`, the owner
+authorized a narrow synthetic host-side implementation. Fresh WSL Python
+3.12.3 runs from the repository root used native Linux temporary SQLite files:
+
+```bash
+python3 -B -m unittest discover -s tests/host_pipeline -p test_source_connector_local.py -v
+python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -v
+```
+
+The focused suite passed **13/13**; the final full host suite passed **54/54**.
+From `applications/blueguard-api/`, unchanged
+M4 identity and generation suites passed **61/61** using standard-library
+`unittest` loading of `test_imported_alerts` and `test_imported_generation`.
+The new tests cover synthetic T0a/T0b process-termination boundaries, not
+host power loss, real stream continuity, T1 delivery or N-08. CI #12 is an
+owner-supplied baseline result and does not validate these uncommitted edits.
+
+Focused review remediation of WP1A1-F01 through F04 was rerun on 2 December
+2026 with WSL Python 3.12.3 and native Linux temporary SQLite storage. From
+the repository root:
+
+```bash
+python3 -B -m unittest discover -s tests/host_pipeline -p 'test_source_connector_local.py' -v
+python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -v
+```
+
+The final runs passed **20/20** focused and **61/61** full host tests. From
+`applications/blueguard-api/`, the unchanged M4 suites passed **33/33** and
+**28/28**:
+
+```bash
+python3 -B -m unittest discover -s tests -p 'test_imported_alerts.py' -v
+python3 -B -m unittest discover -s tests -p 'test_imported_generation.py' -v
+```
+
+An exploratory `test_imported_*.py` collection failed because it included the
+pytest-only `test_imported_api.py` and system Python lacks pytest. That file
+was not part of the requested two-suite M4 check. The new tests cover missing
+state, interrupted initialization, replacement guards, exact synthetic C and
+composite membership. They do not prove host-power-loss behavior or source
+admission. CI #12 predates remediation.
+
 ## Observed validation
 
 | Layer | Test | Result | Evidence |

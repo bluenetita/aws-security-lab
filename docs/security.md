@@ -32,6 +32,20 @@ address local-only unacknowledged records that a central witness cannot prove
 complete after restore. The M4 security-review timing exception does not
 apply. See [decisions](decisions.md) and [product requirements](product/PRODUCT_REQUIREMENTS.md).
 
+WP-1A.1 adds an offline synthetic local store only. It requires an owner-only
+state directory and database, holds a Linux directory-inode `flock`, checks
+that the path still names that inode, and refuses corruption, unsupported
+schema and declared restore. Explicit initialization refuses pre-existing state;
+existing-store open cannot recreate a missing database or directory. The lock
+excludes cooperating processes; SQLite foreign keys, unique constraints and
+insertion/update/delete triggers guard accidental inconsistent writes through
+ordinary connections, including `INSERT OR REPLACE` with recursive triggers
+disabled. They do not establish an adversarial security boundary or protect
+against privileged schema/database replacement, same-owner tampering
+or a rollback that also erases every independent witness. There is no source
+credential, network transport, central receipt or live Manager access in this
+slice. Focused security review and N-08 remain gates for later work.
+
 - End-user authentication/MFA, application authorization and multi-tenant isolation.
 - Production TLS termination, customer access gateway, network policy and end-to-end access auditing.
 - Backup/restore with recovery objectives, automated retention and secure data erasure.

@@ -463,3 +463,30 @@ focused feasibility evidence for actual manager stream schema, rotation,
 segment continuity, retention and least-privilege readability, followed by
 M5.2 security and M5.3 durability review. The M4 security-review timing
 exception does not extend to M5.
+
+## WP-1A.1 offline local foundation — narrow owner authorization (2 December 2026)
+
+The owner reported independent review of the revised Source Connector candidate
+(`0e4d89d07c23a73e9407e057e0e641f098e182f39820cc1f41b450893257c681`)
+and authorized **WP-1A.1 only** as an early offline slice. This approval does
+not close M5.1, M5.2 or M5.3, admit a Manager stream, or authorize WP-1A.2,
+central delivery, live access or deployment. The local implementation is
+uncommitted and has no CI or host-crash result at this review stage.
+
+| ID | Approved narrow choice | Implemented WP-1A.1 boundary and tradeoff |
+| --- | --- | --- |
+| WP1A-D01 | SQLite is the candidate embedded local database. | Standard-library host module under `infrastructure/blueguard-pipeline/source-connector/`; no application, Zeek or receiver coupling. It is not a selected central store. |
+| WP1A-D02 | Use `DELETE` journal mode and `synchronous=EXTRA`. | Each owner connection verifies effective settings. This does not establish host-power-loss durability; filesystem and runtime qualification remain M5.3/N-08 work. WAL remains deferred while the reported reset-patch status is unknown. |
+| WP1A-D03 | One coordinated owner with exclusive local ownership. | Linux `flock` holds the private state-directory inode, with path identity checked before transactions. A disposable lock file cannot bypass it; replacement/tampering of the directory, database or process by the same privileged owner is outside this guarantee. |
+| WP1A-D04 | Composite namespace constraints and immutable identity evidence. | Composite foreign keys bind epoch and initial segment through completion, checkpoint and assignment. Cross-epoch event-ID uniqueness, segment-position overlap rejection and insertion/update/delete guards reject accidental replacement, including `INSERT OR REPLACE` on a connection with recursive triggers disabled. Managed connections enable recursive triggers. SQLite constraints do not defend against privileged or same-owner database/schema tampering. |
+| WP1A-D05 | Durable opaque source event ID assignment model. | The schema and opaque candidate ID generator exist. WP-1A.1 intentionally persists **no** assignment: the first assignment must be committed with payload, coverage and checkpoint in future WP-1A.2 T1. Standalone assignment persistence would violate the reviewed atomic boundary. |
+| WP1A-D06 | Separate recoverable T0a and T0b. | T0a commits immutable synthetic witness, observed B and activation intent; T0b commits the first proven complete-record start C at or after B, activation completion and initial checkpoint atomically. Startup recomputes that exact C and rejects a later eligible boundary. A mid-record B excludes that record. No real Manager witness is claimed. |
+| WP1A-D07 | Future atomic T1 acquisition boundary. | T1, pending payload, acknowledgment and delivery coverage are deliberately absent. The initial checkpoint has coverage sequence zero and cannot be advanced by this module. |
+| WP1A-D08 | Versioned checkpoint and fail-closed recovery. | One-time creation is explicit and refuses any pre-existing directory or evidence. Existing-store open cannot recreate a missing database or directory. Schema/application versions are checked; startup checks integrity, foreign keys and exact activation/checkpoint invariants. Unsupported, incomplete or corrupt stores are refused without automatic repair. Declared restore persists a blocking gate; no automatic clearance or universal snapshot-rollback detection is offered. |
+
+Alternatives considered for this slice were a removable lock-file inode, a
+database-only owner flag and WAL. The directory-inode lock avoids the ordinary
+unlink/recreate lock-file bypass and kernel-releases on process death; a database
+flag alone would not exclude concurrent processes. DELETE/EXTRA follows the
+approved candidate while crash behavior remains unproved. Full T1, source
+continuity and rollback reconciliation still require separate review and tests.

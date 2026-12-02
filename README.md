@@ -41,6 +41,19 @@ closeout was committed at `174e345`, and the owner formally closed M4 on
 detailed counts remain owner-reported. M5 implementation and live operations
 are not authorized by M4 closure.
 
+## WP-1A.1 offline Source Connector foundation — 2 December 2026
+
+The owner separately authorized a narrow offline WP-1A.1 slice. A new
+[host-side local module](infrastructure/blueguard-pipeline/source-connector/README.md)
+defines the synthetic SQLite schema, exclusive local owner, recoverable T0a
+activation intent and T0b completion/initial checkpoint. It has no Manager
+reader, T1 acquisition, central delivery, publication or live source type.
+One-time initialization is explicit; existing-store open refuses missing state.
+Recovery requires the first eligible synthetic record boundary, and composite
+foreign keys bind epoch and initial segment.
+M5.1/M5.2/M5.3 remain open, and the change is local and uncommitted pending
+review. See [project state](docs/PROJECT_STATE.md) for validation provenance.
+
 ## Architecture
 
 ```text
