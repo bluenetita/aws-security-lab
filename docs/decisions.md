@@ -396,3 +396,70 @@ acknowledged event may silently disappear. The M4-D04 timing exception applies
 only to the specified offline M4 baseline and does not extend to M5. P-07,
 P-08 and P-09 remain open. No live provider, M5.2/M5.3 work or final normative
 source-acquisition contract is approved here.
+
+## M5.1 Source Connector rebaseline — owner-approved design directions (2 December 2026)
+
+The owner supplied the following directions for an **independent Source
+Connector as the candidate assured Alpha acquisition path**. They supersede
+the Indexer-specific M5.1 candidate for that path, not the historical M4
+implementation, its `wazuh_indexer` offline v1 contract, or the Indexer
+experiments above. The Indexer remains a historical alternative and possible
+future observation-only integration. This is a documentation decision, not
+source admission, an implemented connector, or approval for live operation.
+
+| ID | Direction | Consequence and open proof |
+| --- | --- | --- |
+| SC-D01 | Prioritize a separate Source Connector. | Keep acquisition credentials, private writes and source failures outside FastAPI; establish its trust boundary in M5.2. |
+| SC-D02 | Start with one named Wazuh Manager and a forward-only activation boundary. | Record the manager and activation point explicitly; make no retrospective completeness claim. A new manager or history import needs a separate admission decision. |
+| SC-D03 | Preserve Wazuh alert generation and its Filebeat pipeline. | Connector access must be read-only and independently bounded; no change to vendor production or forwarding behavior follows from this direction. |
+| SC-D04 | Require verified stream provenance and durable physical-record-to-ID assignment. | Re-reading a proven record recovers the same assignment; a newly emitted identical-content record gets a distinct assignment. Content equality is not record identity. |
+| SC-D05 | Define a new versioned stream checkpoint. | Do not reinterpret the implemented M4 abstract source-order cursor or the previous M5.1 candidate indexed event-time checkpoint as a stream offset. Migration requires an explicit reviewed boundary and recovery plan. |
+| SC-D06 | Track local acquisition, acknowledged delivery and published revision separately. | A local read is not an acknowledgment; a durable central commit precedes acknowledgment. Publication may lag either progress measure. |
+| SC-D07 | Fail closed on unproved identity or continuity. | Pause advancement and expose a typed uncertainty or gap state; do not silently skip, reset or synthesize identity. |
+| SC-D08 | Preserve M4 identity algorithm, offline contracts and regression tests. | The connector must supply a verified opaque source event ID to the existing canonical algorithm; live contract/version changes need separate review. |
+| SC-D09 | Retain Indexer acquisition as historical alternative and possible observation-only integration. | EV-01/02/03 evidence remains scoped to Indexer enumeration and projection, not stream assurance or admission. |
+| SC-D10 | Keep M4-D05 and N-08 mandatory. | No automatic identity fallback; process and host crash recovery must demonstrate that acknowledged records cannot silently disappear before live integration. |
+
+**Identity and continuity.** A physical record is one emission in a verified
+manager stream segment. Its durable assignment identifies that emission within
+the named source scope. Incident identity or source-level logical event
+equivalence may relate several emissions, but neither may collapse distinct
+physical records in acquisition. A repeated read of the same proven record
+retains its assigned ID. An equal timestamp, payload or hash on a new emission
+does not justify deduplication. Path, inode, offset, timestamp and content hash
+are useful observations but none independently proves durable segment identity;
+rotation, replacement, truncation, restore and rollback must be examined with
+independent continuity evidence. A temporarily incomplete trailing record can
+wait without advancing its checkpoint; invalid complete data is a typed
+rejection; uncertain continuity stops admission; an established gap is
+recorded as a gap. These states must not be conflated.
+
+**Commit and recovery direction.** Before the acquisition checkpoint advances,
+a recoverable atomic local commit must bind verified physical-record
+provenance, immutable record-to-ID assignment, record integrity evidence, a
+durable pending spool entry and that checkpoint. Delivery reuses the assigned
+identity. A durable, recoverable central commit of the accepted record and its
+identity precedes acknowledgment. The pending entry cannot be retired until
+the corresponding acknowledgment is verified and recoverably recorded.
+Local acquisition progress, acknowledged delivery progress and the published
+read revision are separate recoverable facts. Their exact storage and
+transaction protocol are open M5.3 decisions.
+After restore or rollback, compare local and central durable evidence and
+fail closed where either cannot prove continuity. A central witness can prove
+what it committed, but cannot prove completeness of unacknowledged records
+that existed only locally. No checkpoint may advance past such uncertainty.
+Retention and capacity exhaustion require operator-visible stop/gap evidence
+rather than silent loss. N-08 must test process and host crashes around local
+assignment/checkpoint commit, central commit, acknowledgment, spool retirement,
+publication, restore and bounded replay.
+
+The prior indexed-time/PIT/exact-leaf architecture and v0.8 P1 ceilings above
+remain historical candidate work and experimental context; they are
+**superseded as the assured Alpha acquisition proposal**. Their technical
+claims are neither deleted nor promoted into Source Connector evidence.
+Python, SQLite, systemd, HTTPS and `wazuh_manager_alert_stream` are only
+implementation or contract candidates. Before implementation, M5.1 needs
+focused feasibility evidence for actual manager stream schema, rotation,
+segment continuity, retention and least-privilege readability, followed by
+M5.2 security and M5.3 durability review. The M4 security-review timing
+exception does not extend to M5.

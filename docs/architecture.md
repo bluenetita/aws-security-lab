@@ -144,6 +144,40 @@ The application is **not a two-Pod frontend/backend architecture**. Kubernetes o
 3. **Receiver → application:** private writeable store is separate from a publisher-generated read-only snapshot; Pod has no direct access to receiver files.
 4. **Browser → API:** private `ClusterIP` reachable through an operator-controlled SSH tunnel. The application itself has no end-user authorization; no NetworkPolicies were present in the namespace at review.
 
+## Proposed M5 Source Connector boundary (2 December 2026)
+
+This is an owner-approved **design direction**, not an implemented or admitted
+Wazuh path. A separate Source Connector would read the alert stream of one
+named Wazuh Manager, forward only from a recorded activation boundary, while
+leaving Wazuh alert generation and Filebeat unchanged. It would sit outside
+FastAPI and its read-only publication boundary. The prior Indexer/PIT
+acquisition design remains a historical alternative and possible future
+observation-only source, not the current assured Alpha candidate.
+
+The connector must prove segment provenance and continuity through rotation,
+replacement and restore, and durably assign an ID to each physical emission.
+The same proven record retains its assignment on reread; a new equal-content
+emission remains distinct. Incident identity and logical event equivalence are
+separate concepts. Path, inode, offset, timestamp and content hash alone do
+not establish durable segment identity. A new versioned stream checkpoint
+must be distinct from M4's implemented abstract source-order cursor and the
+previous M5.1 candidate indexed event-time checkpoint. Incomplete trailing
+records wait; invalid data, uncertain continuity and proven gaps have
+different failure states. Unproved identity or continuity stops advancement.
+
+Local acquisition progress, central acknowledged delivery progress and the
+published revision are distinct. A recoverable atomic local commit must bind
+verified physical-record provenance, immutable assignment, integrity evidence,
+a durable pending spool entry and the acquisition checkpoint before it advances.
+Delivery reuses the assignment; central durable recoverable commit precedes
+acknowledgment. Pending entries remain until acknowledgment is verified and
+recoverably recorded. Restore/rollback must
+reconcile local and central evidence; central evidence cannot prove that
+unacknowledged local-only records were complete. Exact protocol, transaction,
+storage, stream source type and live API remain M5.2/M5.3 decisions. N-08
+process/host crash tests are mandatory before separately authorized live
+integration. See [decisions](decisions.md) and [project state](PROJECT_STATE.md).
+
 ## Availability and data freshness
 
 There is one application replica, local hostPath data and node-local OCI images. The workload is not highly available and does not automatically fail over to another node. Collector and publisher execute approximately once per minute; the Zeek connection view refreshes at 30-second intervals and the Quality Gate at 60-second intervals when active. These are periodic snapshots, not continuous streaming.

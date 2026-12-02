@@ -6,6 +6,14 @@ Status: **proposed**, 26 November 2026. See [Product Vision](PRODUCT_VISION.md) 
 
 Technical Alpha is a private **internal** integration milestone. It covers normalized imported Wazuh alerts, the first Data Exfiltration candidate pack, source-specific Assurance, and regression-preserved rc4 monitoring. Its read-only published snapshot may remain bounded and host-local. Unauthenticated access is limited to authorized internal test environments and approved test data; it never permits customer access. This scope does not imply that Wazuh integration, rules, or Zeek policies have been validated in the current checkout.
 
+The M5.1 candidate assured acquisition path is an independent Source Connector
+for one named Wazuh Manager, forward only from an explicit activation boundary
+and without changing Wazuh alert generation or Filebeat. Stream feasibility,
+security, durability, N-08 crash recovery and separately authorized live
+integration remain gates; the 2 December 2026 documentation direction does
+not admit the source or close M5.1. Historical Indexer experiments remain
+scoped evidence and a possible future observation-only integration.
+
 ## Product MVP release scope
 
 Product MVP inherits the validated Technical Alpha capabilities and becomes a private **single-tenant customer pilot** only after the following additional capabilities are implemented and validated:

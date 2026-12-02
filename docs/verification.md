@@ -228,6 +228,39 @@ Detailed counts remain owner-reported because job logs returned HTTP 403.
 The owner formally closed M4 on 30 November 2026. M5 implementation and live
 operation remain separately unauthorized.
 
+## M5.1 Source Connector evidence and pending gates (2 December 2026)
+
+The owner-reported EV-01A–D, EV-01E/EV-02, EV-03A, EV-03B R2, EV-03C and
+EV-03E observations are itemized with counts and limits in [project
+state](PROJECT_STATE.md). They concern Indexer metadata/PIT enumeration,
+offline models, projection and architecture assessment; they were not rerun
+for this documentation rebaseline. EV-03B did not exercise populated optional
+network fields. EV-01D reconciled exact PIT-visible counts for 134 documents
+across two indices with successful cleanup; it did not enumerate all individual
+physical documents. EV-02 physically enumerated 198/198 documents, and EV-03B
+validated 198/198 projected documents. These results do not prove manager
+stream continuity, operational source admission, least
+privilege, full resource enforcement or N-08. Historical M4 CI #9/#10 and
+M4 closure remain attributable to their recorded SHAs.
+
+Before Source Connector implementation, obtain focused evidence for the
+actual Manager stream schema, rotation, durable segment identity/continuity,
+retention and read-only least-privilege access. Verify a repeated read of one
+proven record retains its durable assignment, while a newly emitted identical
+record receives a distinct assignment. Test incomplete trailing records,
+invalid complete data, uncertain continuity and established gaps separately.
+Review restore/rollback with local-only unacknowledged records. Test a
+recoverable atomic local commit of provenance, immutable assignment, integrity
+evidence, pending spool entry and acquisition checkpoint before advancement;
+delivery must reuse the ID. Test central durable commit before acknowledgment
+and spool retirement only after verified, recoverably recorded acknowledgment.
+Verify idempotent delivery, semantic conflicts, bounded replay from persisted
+state, authorization/transport failures, missing/stale publication and visible
+retention/capacity exhaustion. M5.6 must execute N-08 process and host crash
+tests around assignment, checkpoint, commit, acknowledgment and publication
+before separately authorized live integration. This is a gate plan, not a
+test result or a live validation claim.
+
 ## Kubernetes checks (Control Plane)
 
 Read-only commands to execute on the **Control Plane EC2**, after confirming the VM is running:

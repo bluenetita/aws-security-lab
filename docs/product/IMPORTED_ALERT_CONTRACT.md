@@ -236,6 +236,71 @@ Record the tested commit, environment, exact commands/results, and limitations. 
 
 ## 13. Remaining decisions and M5 verification
 
+This section records the M4 closeout's 30 November Indexer-first candidate
+plan. The 2 December Source Connector direction in §14 supersedes that
+candidate for assured Alpha acquisition while preserving this historical
+decision and its M4 offline contract.
+
 P-01, P-02, P-04, and initial P-05/P-06 semantics have individual scoped dispositions in [decisions](../decisions.md); those dispositions do not approve their later product-wide obligations. P-03 remains a candidate Indexer interface: M5 must select a Wazuh version and verify official API response shape, stable source alert ID, `_index`/`_id` rollover and reindex behavior, consistent pagination/snapshot support, ordering, rate/timeout limits, and least-privilege read scope. Evaluate Server API health separately. If no stable source identity and complete cursor boundary can be established, revise the design before live ingestion; no automatic hash-of-payload or other identity fallback is approved.
 
 M4 formal closure is complete; M5 work still requires separate authorization. Before live M5 integration, approve preliminary threat/access requirements and a distinct collector identity, protected transport, credential lifecycle, source/query scope, retention and recovery policy, capacity and freshness measurements, failure/rollback procedure, and an authorized environment. P-07, P-08, and P-09 remain open; reference-code rights must be resolved before any reuse. M5 must demonstrate actual filesystem/process and host crash recovery and end-to-end behavior with attributable evidence under N-08, without silent disappearance of acknowledged events. No automatic source identity fallback is approved. The imported-alert UI remains required for Technical Alpha. This document alone approves neither M5 implementation, live integration nor deployment.
+
+## 14. M5.1 Source Connector rebaseline (2 December 2026; design direction only)
+
+Sections 1–13 specify and document the **implemented offline M4 v1** model,
+including its registered `wazuh_indexer` fixture source type and implemented
+abstract source-order complete-window cursor. They remain the regression baseline. The owner-approved
+SC-D01–SC-D10 directions in [decisions](../decisions.md) prioritize a separate
+Source Connector for future assured acquisition from one named Wazuh Manager,
+forward only from an explicit activation boundary. The prior Indexer M5.1
+architecture is a superseded candidate for that assured path; its observations
+remain historical. No stream source type, wire schema, checkpoint or live API
+contract is admitted by this addendum. `wazuh_manager_alert_stream` is only a
+candidate registry name.
+
+For a future stream adapter, distinguish the **physical record assignment**
+from the M4 `canonical_event_id`, incident identity and source-level logical
+equivalence. The adapter must durably assign an opaque source event ID to each
+proven physical emission; the unchanged M4 algorithm then derives the
+canonical ID from trusted source type, instance and that ID. A reread of the
+same proven emission must recover its assignment. A newly emitted record with
+identical source content must get a new assignment, even if a later product
+feature relates the records to one incident. Do not use payload hashing,
+timestamps, path, inode or offset as an automatic identity fallback. A
+candidate identifier and segment-provenance scheme requires source-specific
+evidence and review before admission.
+
+The stream checkpoint must have a **new version and meaning**, separate from
+the M4 abstract source-order complete-window cursor and the previous M5.1
+candidate indexed event-time checkpoint. It must represent only verified
+continuity and recoverable progress from the activation boundary. An
+incomplete trailing record waits for completion without checkpoint advance;
+a complete invalid record has a typed invalid-data disposition; uncertain
+segment continuity stops progress as uncertainty; a proven missing range is
+an established gap. Neither a central witness nor a published snapshot can
+prove completeness of unacknowledged records that existed only on the source
+host. Restore and rollback must reconcile local and central durable evidence
+and fail closed if continuity cannot be established.
+
+Maintain distinct local acquisition progress, centrally acknowledged delivery
+progress and published revision. Before advancing acquisition, a recoverable
+atomic local commit must bind verified physical-record provenance, immutable
+record-to-ID assignment, record integrity evidence, a durable pending spool
+entry and the acquisition checkpoint. Delivery and retry reuse that assigned
+identity. A durable, recoverable central commit precedes acknowledgment; a
+pending entry remains until its corresponding acknowledgment is verified and
+recoverably recorded. Idempotent delivery deduplicates rereads of the same
+proven record while detecting a changed semantic fingerprint under the same
+identity as a conflict. Replay is bounded from persisted progress and retained
+pending entries. Authorization and transport failures preserve recoverable
+progress and the last valid publication; missing-data and stale-publication
+states remain distinct. Retention and capacity exhaustion require
+operator-visible stop/gap evidence, never silent retirement or checkpoint
+advance. These are future implementation requirements, not M4 offline
+durability. The exact storage/transaction boundary, delivery protocol,
+stream checkpoint fields, live read contract and source state codes require
+M5.2/M5.3 review. Preserve M4-D05 and N-08, including
+process/host crash tests before live integration. The Wazuh alert-generation
+and Filebeat pipeline remain in place. FastAPI remains a read-only consumer;
+the connector's access must be least privilege. Nothing here changes the
+offline M4 API or enables a live source.

@@ -46,3 +46,12 @@ closed M4 on 30 November 2026. This does not authorize live integration. See the
 [project state](../../docs/PROJECT_STATE.md).
 
 **Do not apply the historical manifests to replace the deployed rc4 environment.** See [source inventory](../../docs/source-availability.md) and [rc4 quality policy](../../docs/telemetry-quality.md).
+
+The 2 December 2026 M5.1 documentation direction prioritizes an independent
+Source Connector for one named Wazuh Manager, forward only from an explicit
+activation boundary. It does not change this application's M4 offline
+`wazuh_indexer` contract, canonical identity algorithm, routes or tests. A
+future connector must prove physical-record identity and continuity, durably
+commit before acknowledging delivery, and publish a separate read revision.
+No live source is configured. See [decisions](../../docs/decisions.md) and
+[project state](../../docs/PROJECT_STATE.md).

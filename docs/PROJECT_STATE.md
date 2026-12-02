@@ -1,6 +1,6 @@
 # BlueGuard project state
 
-State record: 30 November 2026. This file describes a versioned laboratory baseline, local source observations, and reported validation, not live infrastructure status. Read it with `AGENTS.md` at the start of a task. Read-only GitHub Actions API inspection on 30 November 2026 verified run metadata and job-step conclusions for M4 CI #9 and #10; detailed job logs returned HTTP 403. Test counts retain their stated owner-reported provenance.
+State record: 2 December 2026. This file describes a versioned laboratory baseline, local source observations, and reported validation, not live infrastructure status. Read it with `AGENTS.md` at the start of a task. Read-only GitHub Actions API inspection on 30 November 2026 verified run metadata and job-step conclusions for M4 CI #9 and #10; detailed job logs returned HTTP 403. Test counts retain their stated owner-reported provenance. The M5.1 Source Connector rebaseline is documentation-only and does not change the implemented source or validate a live feed.
 
 ## 1. Project identity and scope
 
@@ -13,7 +13,7 @@ The project owner reports management approval to proceed with product developmen
 | Item | Recorded state | Provenance |
 | --- | --- | --- |
 | Source version | `v0.5.0-rc4` | Repository documentation and project-owner confirmation. |
-| Current M4 documentation checkout | `174e34505c609f20dfe57eae25bd81ab14421c5a` on `feat/m4-wazuh-alert-contract` | Initial local Git inspection on 30 November 2026 found this HEAD and a clean tree before the present documentation edit. This is the M4 documentation closeout commit, not a new implementation or deployment. |
+| Current documentation checkout | `63b6a62bfd508fe86c1cdda981261e90fd246b8e` on `feat/m4-wazuh-alert-contract` | Local Git inspection on 2 December 2026 found this HEAD and a clean tree before the present documentation edit. Earlier M4 documentation closeout `174e345` and its CI #10 remain distinct; neither CI run validates this unstaged rebaseline. |
 | M4 implementation source baseline | `4da1fef5e63b0c4b099ac0db81576b7b0d43d7da` on `feat/m4-wazuh-alert-contract` | Fresh local Git inspection on 30 November 2026 found a clean checkout at this commit, parent `906f04c`. Owner-provided Git output reports remote publication and matching SHA; owner-provided CI #9 logs apply to this implementation commit. Later documentation revisions are outside that implementation manifest and CI. |
 | Prior M3.4 implementation baseline | `a2fee23329776d735060473d59d681ef2de07ea5` | Local Git inspection on 26 November 2026; prior M3.4h read-only remote check confirmed the same SHA. Historical M3 baseline, not the current M4 implementation. |
 | M4 design branch origin | `feat/m4-wazuh-alert-contract`, created from `906f04ca7c225df3b707d940903748e121808a9c` | Historical local Git inspection and branch creation on 26 November 2026, when M4 work was uncommitted. The parent baseline branch was `chore/consolidate-blueguard-rc4`. |
@@ -181,7 +181,71 @@ access. M5 must implement durable publication/recovery and pass N-08 process
 and host crash tests before live integration; no acknowledged event may
 silently disappear. M4-D05 prohibits automatic identity fallback. The M4
 security-review timing exception does not apply to M5. No M5.2/M5.3 work or
-live provider activation is authorized by this design review.
+live provider activation is authorized by this design review. This paragraph
+records the 30 November candidate, superseded for the assured Alpha path by
+the 2 December direction below.
+
+### M5.1 Source Connector rebaseline (2 December 2026)
+
+Owner-approved SC-D01–SC-D10 in [decisions](decisions.md) prioritize an
+independent Source Connector for the candidate assured Alpha path. Initial
+scope is one named Wazuh Manager and forward-only acquisition from an explicit
+activation boundary, preserving Wazuh alert generation and Filebeat. The
+prior indexed-time/PIT/Indexer M5.1 architecture is a **superseded candidate
+for that assured path**, not deleted evidence; Indexer may later support
+observation-only integration. M4's offline `wazuh_indexer` contract, canonical
+identity algorithm and regression suite remain intact. There is no admitted
+stream source type, implemented connector, checkpoint, central commit or live
+feed. Python, SQLite, systemd, HTTPS and `wazuh_manager_alert_stream` remain
+candidates pending detailed review.
+
+The proposed stream design requires a recoverable atomic local commit binding
+verified physical-record provenance, immutable record-to-ID assignment, record
+integrity evidence, a durable pending spool entry and acquisition checkpoint
+before that checkpoint advances. Rereading or retrying delivery of the same
+proven emission retains its ID, while a new emission with identical content
+receives a new ID.
+Incident identity and logical event equivalence are separate. No path, inode,
+offset, timestamp or content hash independently proves durable segment
+identity. A temporarily incomplete trailing record, complete invalid data,
+uncertain continuity and an established gap need distinct states. A new
+versioned stream checkpoint must not reinterpret M4's implemented abstract
+source-order cursor or the previous M5.1 candidate indexed event-time checkpoint.
+Track local acquisition, acknowledged delivery and published revision
+separately. Idempotent delivery must deduplicate identical record rereads and
+detect semantic identity conflicts; bounded replay starts from persisted
+state. Acknowledgment requires a durable, recoverable central commit; pending
+entries remain until the corresponding acknowledgment is verified and
+recoverably recorded. Authorization/transport failure, missing data and stale
+publication remain distinct; retention/capacity exhaustion is operator-visible.
+The exact transaction and protocol remain open. After restore or rollback,
+central evidence cannot prove completeness of unacknowledged local-only
+records. Unproved identity or continuity fails closed. M4-D05 and N-08 remain
+mandatory, including process and host crash recovery before live integration.
+
+The following experimental observations were **reported by the owner for the
+M5.1 assessment**; their artifacts and logs were not introduced into this
+checkout or independently rerun during the documentation rebaseline. They
+describe their stated scopes, not Source Connector admission.
+
+| Evidence ID | Owner-reported observation | Boundary |
+| --- | --- | --- |
+| EV-01A–D | Preliminary Indexer metadata, epoch and PIT observations; EV-01D reconciled exact PIT-visible counts for 134 documents across two indices with successful cleanup. It did not enumerate all individual physical documents. | Indexer probe only; no manager-stream continuity or complete authorized-source proof. |
+| EV-01E / EV-02 offline model | 46 synthetic tests passed. | Model behavior only, not live source or durability evidence. |
+| EV-02 live | 198/198 physical documents enumerated, one index split and one temporal split, with successful cleanup. | Scoped Indexer experiment; no stream continuity or source admission. |
+| EV-03A | Existing M4 normalization contract assessed. | Contract assessment, not live schema admission. |
+| EV-03B R2 | 48 offline tests passed; 198/198 projected live documents accepted without warnings, rejections or identity conflicts; indexed ID and timestamp consistency observed. | Optional network fields were not populated in this run; no proof of their mapping or stream identity. |
+| EV-03C | Upstream Wazuh v4.14.4 commit `5933ec9ebee76fb2546e5f7fc9f3a27d0aeca605` assessed; native ID admission withheld. | Source assessment only; no approved native-ID lifecycle. |
+| EV-03E | Architecture alternatives assessed. | Design comparison, not implementation or operational validation. |
+
+None of these reports establishes stream continuity, operational source
+admission, least privilege, full resource enforcement or N-08. M5.1 requires
+focused feasibility evidence for actual manager stream schema, rotation,
+segment continuity, retention and least-privilege readability. M5.2/M5.3
+design approval, offline implementation, verification, operational admission
+and separately authorized live integration are later distinct gates. M5.1
+feasibility alone proves neither implemented durability nor admission. M5.1 remains open; the
+eight-phase M5 sequence is in [product roadmap](product/PRODUCT_ROADMAP.md).
 
 ## 5. Security posture
 
@@ -204,16 +268,16 @@ The API has no end-user authentication or authorization and must remain private.
 
 ## 7. Current development phase
 
-The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03 remains a candidate pending M5 source validation, and P-07–P-09 remain open. M5.1 is an open design and admission gate. There is no filesystem publisher, live collector, imported-alert UI, crash-durable cursor or live Wazuh path. M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
+The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03's Indexer interface remains a historical candidate, while SC-D01–SC-D10 prioritize a Source Connector candidate pending M5.1 feasibility and later operational admission. P-07–P-09 remain open. M5.1 is an open feasibility and architecture-direction gate. There is no filesystem publisher, live collector, imported-alert UI, crash-durable cursor or live Wazuh path. M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
 
 ## 8. Next proposed milestones
 
-The consistently numbered product roadmap is in `docs/product/PRODUCT_ROADMAP.md`: M0 Consolidated Baseline, M1 Technical Asset Assessment, M2 Product Definition, M3 Baseline Verification, M4 Wazuh Alert Contract, M5 Wazuh Integration, M6 First Detection Pack, M7 Assurance Evolution, M8 Secure Product MVP, and M9 Private Beta. The approved scope amendment keeps M4 offline and transfers definitive Wazuh version/API selection, real completeness, operational bounds, durable publication/cursor persistence and crash recovery to mandatory M5 acceptance. N-08 requires process and host crash-recovery validation before live integration. The imported-alert UI is still required for Technical Alpha and before dependent M6/M7 experience claims. M5 must additionally review access/network controls, credential and log handling, native identity, and boundary-load memory before real-source integration; automatic identity fallback is prohibited. Reproducible provisioning, dependency pinning, a controlled fresh AWS trace, and the `httpx`/`TestClient` warning remain open work. Later documentation revisions require their own manifest and attributable validation; M4 closure authorizes no live operation.
+The consistently numbered product roadmap is in `docs/product/PRODUCT_ROADMAP.md`: M0 Consolidated Baseline, M1 Technical Asset Assessment, M2 Product Definition, M3 Baseline Verification, M4 Wazuh Alert Contract, M5 Wazuh Integration, M6 First Detection Pack, M7 Assurance Evolution, M8 Secure Product MVP, and M9 Private Beta. The approved scope amendment keeps M4 offline and transfers definitive source selection, real completeness, operational bounds, durable publication/checkpoint persistence and crash recovery to mandatory M5 acceptance. The 2 December direction prioritizes Source Connector feasibility and separate M5.2/M5.3 review. N-08 requires process and host crash-recovery validation before live integration. The imported-alert UI is still required for Technical Alpha and before dependent M6/M7 experience claims. M5 must additionally review access/network controls, credential and log handling, physical-record identity, and boundary-load memory before real-source integration; automatic identity fallback is prohibited. Reproducible provisioning, dependency pinning, a controlled fresh AWS trace, and the `httpx`/`TestClient` warning remain open work. Later documentation revisions require their own manifest and attributable validation; M4 closure authorizes no live operation.
 
 ## 9. Open architectural and product decisions
 
 - Validate the proposed product outcomes and approve a specific Technical Alpha and Product MVP scope; management approval to proceed is reported, not a release decision.
-- Decide Wazuh version, Indexer alert API, Server API health role, collector permissions, event schema, cursor, replay, and retention before integration.
+- Assess the one-Manager Source Connector's feasibility and design, including Manager version, read scope, provenance, assignment, checkpoint, replay and retention. Decide operational admission only after approved design, offline implementation and N-08 verification; authorize any live integration separately. Treat Indexer observation and Server API health as separate possible later decisions.
 - Resolve licensing, code ownership, and third-party provenance before reference-code import or commercial distribution.
 - Define identity, authorization, tenant isolation, auditing, and network segmentation requirements before any public application access.
 - Decide how to replace node-local images and `hostPath` storage, including retention, recovery objectives, and high availability.

@@ -147,3 +147,13 @@ and [current project state](docs/PROJECT_STATE.md).
 **Documentation baseline:** 25 November 2026, based on historical repository evidence, supplied terminal outputs, and the project-owner CI report for `caa8ce1`. [Changelog](CHANGELOG.md).
 
 **M4 source update:** 30 November 2026; see [current project state](docs/PROJECT_STATE.md). The historical rc4 release observations above remain dated evidence.
+
+**M5.1 documentation rebaseline (2 December 2026):** The owner-approved
+[Source Connector directions](docs/decisions.md) prioritize a separate,
+forward-only candidate path from one named Wazuh Manager while preserving
+Wazuh alert generation and Filebeat. The Indexer acquisition design is a
+superseded candidate for the assured Alpha path; its experiments remain
+historical evidence. M5.1 is still open. No connector, stream checkpoint,
+durable commit or live feed is implemented or admitted. The M4 offline
+identity/API contracts and CI evidence remain at their recorded baselines.
+See [project state](docs/PROJECT_STATE.md) and [roadmap](docs/product/PRODUCT_ROADMAP.md).

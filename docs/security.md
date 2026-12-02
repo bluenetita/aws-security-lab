@@ -21,6 +21,17 @@ An unauthorized SSH command (`id`) was rejected with exit code 126 in the restri
 
 ## Controls not yet established
 
+For the proposed M5 Source Connector, no source-host permission, manager
+stream identity, credential, transport, central commit or restore control has
+yet been admitted. M5.2 must review a read-only, least-privilege scope for one
+named Manager without altering Wazuh alert generation or Filebeat; protect
+network metadata and identity evidence; and define failure and rollback
+handling. An unproved segment identity or continuity must fail closed.
+Acknowledgment requires durable, recoverable central commit, and M5.3 must
+address local-only unacknowledged records that a central witness cannot prove
+complete after restore. The M4 security-review timing exception does not
+apply. See [decisions](decisions.md) and [product requirements](product/PRODUCT_REQUIREMENTS.md).
+
 - End-user authentication/MFA, application authorization and multi-tenant isolation.
 - Production TLS termination, customer access gateway, network policy and end-to-end access auditing.
 - Backup/restore with recovery objectives, automated retention and secure data erasure.
