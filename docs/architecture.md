@@ -209,6 +209,29 @@ archive audit runs on open; append-only triggers and the exclusive local owner
 preserve the audited state during ordinary transactions. This remains a
 synthetic-only local guarantee, subject to the same-owner tampering limit.
 
+WP-2A adds a separate offline synthetic central-ingestion database and T2
+receiver under infrastructure/blueguard-pipeline/central-ingestion/. A
+test-only adapter reads committed T1 assignment, payload, acquisition
+coverage and activation/witness rows to form a canonical versioned envelope.
+The receiver stores exact canonical payload bytes and immutable receipt
+bytes in one SQLite transaction, with source coverage sequence distinct from
+the central per-namespace commit sequence. It permits out-of-order source
+delivery but does not infer a complete source prefix from the largest
+sequence. Equivalent retry returns the original receipt under current
+synthetic authorization; T1 pending membership remains unchanged. The
+principal registry and declared-restore gate share the central transaction
+domain. Enabled-principal revocation capacity is reserved in that same domain.
+The compact source coordinates enforce ordinal, coverage and byte-order
+relationships, including one byte of space for each omitted ordinal between
+delivered records. Admission and startup audit apply the same check. Schema
+v1 supports one initial synthetic epoch per namespace; its value may be any
+positive integer under committed T1.
+Physical segment metadata is immutable and separate from activation context.
+Startup preflights counts and lengths before decoding persisted evidence. See
+the [central module README](../infrastructure/blueguard-pipeline/central-ingestion/README.md).
+WP-2A adds no transport, local acknowledgment/retirement, publisher, Manager
+reader, M4 registry entry or operational restore protocol.
+
 ## Availability and data freshness
 
 There is one application replica, local hostPath data and node-local OCI images. The workload is not highly available and does not automatically fail over to another node. Collector and publisher execute approximately once per minute; the Zeek connection view refreshes at 30-second intervals and the Quality Gate at 60-second intervals when active. These are periodic snapshots, not continuous streaming.

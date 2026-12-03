@@ -69,6 +69,21 @@ Focused WP-1A.2 remediation bounds synthetic witness metadata, streams startup
 validation, and rejects malformed archived record framing. These source-level
 checks do not establish live Manager provenance or host-crash durability.
 
+## WP-2A offline synthetic central ingestion — 2 December 2026
+
+The owner approved an early, synthetic-only dependency exception for a
+[separate central T2 module](infrastructure/blueguard-pipeline/central-ingestion/README.md).
+It stores a strict versioned envelope, exact canonical payload and immutable
+receipt atomically in its own SQLite database. Equivalent authorized retry
+returns the original receipt; conflicting identity, provenance or payload
+is refused. Focused security review remediation reserves capacity for every
+enabled principal's revocation, checks synthetic source coordinates and
+segment identity, validates exact receipt numeric types, and preflights
+startup capacity before evidence decoding. A test-only fixture derives an envelope from committed WP-1A.2
+rows, leaving local pending membership unchanged. There is no production
+delivery worker, local acknowledgment/retirement, real transport, Manager
+admission, publisher or deployment. M5.1–M5.3 and N-08 remain open.
+
 ## Architecture
 
 ```text
@@ -185,3 +200,10 @@ historical evidence. M5.1 is still open. No connector, stream checkpoint,
 durable commit or live feed is implemented or admitted. The M4 offline
 identity/API contracts and CI evidence remain at their recorded baselines.
 See [project state](docs/PROJECT_STATE.md) and [roadmap](docs/product/PRODUCT_ROADMAP.md).
+
+**WP-2A scoped acceptance (3 December 2026):** The owner approved the
+independently reviewed offline synthetic T2 central-ingestion candidate for
+local Git consolidation. Schema v1 remains unchanged; CI for this change is
+pending publication. This does not admit a live source or close M5. The
+[acceptance evidence and limitations](docs/PROJECT_STATE.md) remain scoped to
+the synthetic test environment.

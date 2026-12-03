@@ -1,6 +1,19 @@
 # BlueGuard project state
 
-State record: 2 December 2026. This file describes a versioned laboratory baseline, local source observations, and reported validation, not live infrastructure status. Read it with `AGENTS.md` at the start of a task. Read-only GitHub Actions API inspection on 30 November 2026 verified run metadata and job-step conclusions for M4 CI #9 and #10; detailed job logs returned HTTP 403. Test counts retain their stated owner-reported provenance. The M5.1 Source Connector rebaseline is documentation-only. Later owner-authorized WP-1A.1 and WP-1A.2 offline slices are recorded below; neither admits a source or closes M5.1/M5.2/M5.3.
+Update: 3 December 2026. The owner approved scoped technical acceptance and
+local Git consolidation of the final WP-2A offline synthetic T2 candidate.
+The supplied independent review reports F01-F04 PASS, 26/26 central and 32/32
+WP-1A focused tests, and 22,242 additional coordinate checks. Local archive
+and candidate integrity checks and fresh WSL regression results are recorded
+in the WP-2A section below. Schema v1 is unchanged. CI for this change is
+pending publication; no operational source or live transport was admitted.
+
+State record: 2 December 2026. This file describes a versioned laboratory baseline, local source observations, and reported validation, not live infrastructure status. Read it with `AGENTS.md` at the start of a task. Read-only GitHub Actions API inspection on 30 November 2026 verified run metadata and job-step conclusions for M4 CI #9 and #10; detailed job logs returned HTTP 403. Test counts retain their stated owner-reported provenance. The M5.1 Source Connector rebaseline is documentation-only. Later owner-authorized WP-1A.1, WP-1A.2 and WP-2A offline slices are recorded below; none admits a source or closes M5.1/M5.2/M5.3.
+
+The owner subsequently authorized a narrow WP-2A early offline synthetic
+central-ingestion exception before full M5.2/M5.3 closure. It adds no live
+source, transport, local acknowledgment or publication, and does not authorize
+WP-2B or WP-2C. The WP-2A change does not inherit the baseline CI result.
 
 ## 1. Project identity and scope
 
@@ -12,6 +25,7 @@ The project owner reports management approval to proceed with product developmen
 
 | Item | Recorded state | Provenance |
 | --- | --- | --- |
+| WP-2A pre-edit checkout | 57ac755de6d10583f590c259c4792380962b74e8 on feat/m4-wazuh-alert-contract; clean tree and index | Fresh local Git inspection on 2 December 2026. Owner supplied CI #14 SUCCESS, workflow 46923014235 and 179 manifest entries for this baseline; no independent CI query or manifest check was made during WP-2A. |
 | Source version | `v0.5.0-rc4` | Repository documentation and project-owner confirmation. |
 | WP-1A.2 pre-edit checkout | `0b9b133f72dc02304cacd3b384c660ce8a1d2e1e` on `feat/m4-wazuh-alert-contract`; clean tree and index | Fresh local Git inspection on 2 December 2026. Owner reports WP-1A.1 closure and CI #13 SUCCESS on this baseline; not independently queried here. |
 | Prior documentation rebaseline checkout | `63b6a62bfd508fe86c1cdda981261e90fd246b8e` on `feat/m4-wazuh-alert-contract` | Local Git inspection on 2 December 2026 found this HEAD and a clean tree before the present documentation edit. Earlier M4 documentation closeout `174e345` and its CI #10 remain distinct; neither CI run validates this unstaged rebaseline. |
@@ -335,6 +349,101 @@ and measurements are reviewer-provided evidence, not fresh local results.
 No maximum-capacity RSS or throughput measurement, host-crash validation,
 source admission or N-08 proof follows from these tests. M5.1–M5.3 remain open.
 
+### WP-2A offline synthetic central ingestion (2 December 2026)
+
+The owner explicitly approved a dependency-gate exception limited to WP-2A
+before full M5.2/M5.3 closure. Fresh local inspection found a clean
+57ac755 checkout before edits. The retained revised Source Connector
+candidate was found in the prior temporary location and matched the
+owner-specified SHA-256
+0e4d89d07c23a73e9407e057e0e641f098e182f39820cc1f41b450893257c681.
+Its broader WP-2 design remains candidate material; the owner-approved
+WP-2A decisions control this narrower implementation.
+
+The isolated host-side central-ingestion module uses a separate SQLite
+schema v1 with explicit initialization, private single-owner directory,
+DELETE/EXTRA connection, a strict synthetic envelope v1, receiver-owned
+principal-to-namespace binding and authorization history, and one T2
+transaction for exact canonical payload, immutable envelope and receipt,
+segment evidence and per-namespace commit sequence. Equivalent authorized
+retry returns exact persisted receipt bytes. A test-only adapter derives an
+envelope from committed WP-1A.2 rows without changing T1 pending membership.
+Out-of-order source coverage is accepted without a completeness claim.
+Default logical caps are 10,000 records and 33,554,432 bytes including
+conservative metadata reserves. Startup audits committed evidence and
+refuses missing/inconsistent rows; declared restore durably blocks reopening,
+ingestion and replay. No production delivery worker, T3/T4, real
+authentication/transport, Manager reader, publisher, operational restore
+or deployment is implemented.
+
+Fresh local WSL Python 3.12.3 runs on native Linux temporary SQLite storage
+passed 13/13 focused WP-2A tests, 32/32 unchanged WP-1A focused tests,
+86/86 full host tests, and 61/61 unchanged M4 identity/generation tests.
+The first WP-2A focused run exposed a mistaken test payload that equaled
+the committed payload; the fixture was corrected and the expanded suite
+passed. The child-process tests cover termination before commit and after
+commit/before response, not host power loss. CI #14 is owner-supplied
+baseline information for 57ac755; it does not cover these unstaged edits.
+No new manifest, CI, image, live source or deployment verification was run.
+At that stage independent review remained pending. M5.1–M5.3, source admission and N-08
+remain open.
+
+Independent WP-2A review of a 13-file archive (owner-provided SHA-256
+`3fc4d8b33ac3824ab1185c39bc3c0015aa5580bc067ca960a7bcf7d79de68a48`)
+reported 13/13 WP-2A and 32/32 WP-1A tests on Linux Python 3.13.5 and
+reproduced WP2A-F01 through F04. Local unstaged remediation on 2 December
+2026 reserves revocation history and charged logical bytes for each enabled
+principal; makes repeat revocation idempotent; enforces necessary synthetic
+source-coordinate and single-initial-epoch invariants; checks exact receipt
+numeric types; and preflights capacity before decoding persisted evidence.
+Schema v1 remains unchanged. Fresh WSL Python focused runs passed **22/22**
+central and **32/32** unchanged WP-1A tests; the full host suite passed
+**95/95**, and unchanged M4 identity/generation passed **61/61**. The first
+13-test post-edit run failed an old error-code expectation after earlier
+coordinate rejection; it was corrected before the successful expanded run.
+These are local synthetic results. External focused review of the replacement
+candidate, physical ENOSPC, host-crash durability, source provenance and N-08
+remain open. CI #14 applies only to baseline `57ac755`.
+
+On 3 December 2026, the owner reported independent integrity verification of
+`BlueGuard-WP-2A-review-remediation-20261202-57ac755.zip`. The reviewer
+reproduced F02: non-adjacent ordinals could leave too few bytes for omitted
+records; and F04: SQLite failures at connection and `BEGIN IMMEDIATE` could
+escape unclassified. F01 and F03 passed focused independent checks. The
+unstaged final candidate checks minimum byte space between non-adjacent
+ordinals in both admission and startup audit, classifies supported SQLite
+connection/transaction-start/commit storage failures, and preserves the
+original error if rollback cleanup fails. Committed T1 permits one initial
+activation with any positive epoch, so no epoch-1 restriction was added.
+Schema v1 and the offline synthetic scope remain unchanged. The local focused
+central run passed **26/26** on WSL Python with native Linux temporary SQLite
+storage. The unchanged WP-1A focused suite passed **32/32**, the full host
+suite **99/99**, and unchanged M4 imported-alert/generation suite **61/61**.
+`git diff --check` passed. These are local synthetic results from the
+pre-acceptance candidate, distinct from the final independent review below.
+
+On 3 December 2026, the owner approved scoped WP-2A technical acceptance
+based on the independent final-remediation review. The approved archive is
+`review/BlueGuard-WP-2A-final-remediation-20261203-57ac755.zip`, SHA-256
+`62f592bd8133dfb9a1c6494da9ffb9acb9a7654439a736aa21de00fe028ac611`.
+Fresh local inspection confirmed that digest, all 13 reviewed candidate file
+hashes, the three unchanged committed review dependencies, and the review
+artifact against the archive manifest at baseline `57ac755de6d10583f590c259c4792380962b74e8`;
+the index was empty. The owner-supplied independent verdict is **GO - scoped
+acceptance**: F01-F04 PASS, central **26/26**, WP-1A **32/32**, total focused
+**58/58**, plus **22,242** additional coordinate checks passed. The separate
+SF-03B-R2 independent offline review reported **95/95**; its experiment and
+review files are outside this WP-2A consolidation.
+
+Fresh local WSL Python regression on the accepted candidate passed central
+**26/26**, WP-1A **32/32**, full host pipeline **99/99**, and unchanged M4
+imported-alert/generation **61/61**. `git diff --check` passed. Local source
+manifest regeneration and Git consolidation belong to this closeout; CI awaits
+publication. These checks cover only offline synthetic T2 behavior with
+schema v1 unchanged. They do not prove real authentication or transport,
+operational source admission, host-crash durability, publication, N-08, or M5
+closure. The early WP-2A exception does not authorize WP-2B or WP-2C.
+
 ## 5. Security posture
 
 Documented controls include source-bound Ed25519 SSH ingestion, a pinned server host key, a forced receiver command, separation of the private ingestion store from the published read-only snapshot, and a container configured for non-root execution with a read-only root filesystem, dropped capabilities, no privilege escalation, `RuntimeDefault` seccomp, disabled service-account token automount, and a read-only telemetry mount. The CI workflow grants read-only repository permissions and does not persist checkout credentials.
@@ -356,9 +465,15 @@ The API has no end-user authentication or authorization and must remain private.
 
 - WP-1A.2 provides only offline synthetic T0/T1 local state. It has no central delivery, receipt, publisher or admitted Manager source. Declared restore blocks reopening; undetectable rollback of all local evidence, same-owner or privileged database/schema tampering, host-crash durability and filesystem-capacity qualification remain unresolved. Version 1 stores require a separately reviewed migration.
 
+- WP-2A provides only offline synthetic central T2 persistence and receipt
+  replay. No production transport or local T3/T4 acknowledgment/retirement
+  exists. The logical cap is not a disk/journal quota; host-crash durability,
+  peak resource use, real authentication, central restore reconciliation,
+  full rollback detection and Manager-source admission remain unresolved.
+
 ## 7. Current development phase
 
-The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03's Indexer interface remains a historical candidate, while SC-D01–SC-D10 prioritize a Source Connector candidate pending M5.1 feasibility and later operational admission. P-07–P-09 remain open. M5.1 is an open feasibility and architecture-direction gate. There is no filesystem publisher, live collector, imported-alert UI, live crash-durable cursor or live Wazuh path. Only the separately approved offline WP-1A.1 and WP-1A.2 slices are implemented; further M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
+The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03's Indexer interface remains a historical candidate, while SC-D01–SC-D10 prioritize a Source Connector candidate pending M5.1 feasibility and later operational admission. P-07–P-09 remain open. M5.1 is an open feasibility and architecture-direction gate. There is no filesystem publisher, live collector, imported-alert UI, live crash-durable cursor or live Wazuh path. Only the separately approved offline WP-1A.1, WP-1A.2 and WP-2A slices are implemented; further M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
 
 ## 8. Next proposed milestones
 

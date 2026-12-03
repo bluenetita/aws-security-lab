@@ -517,3 +517,57 @@ also rejected: T1 continues to derive capacity from persisted rows. The
 10,000-range and 200,000-character JSON caps cover the supported 10,000-record
 synthetic case within 1 MiB; they do not define a Manager policy. Schema
 version 2 is unchanged because no persisted field or constraint changed.
+
+## WP-2A offline synthetic T2 central ingestion (2 December 2026)
+
+The owner explicitly approved an early dependency-gate exception for WP-2A
+before full M5.2/M5.3 closure. It authorizes only local synthetic T2
+implementation, not WP-2B/2C, real transport, source admission, operational
+restore, deployment or staging. The revised Source Connector candidate was
+recovered from its retained temporary location and matched SHA-256
+0e4d89d07c23a73e9407e057e0e641f098e182f39820cc1f41b450893257c681.
+Its broader WP-2 proposal remains subject to M5.2/M5.3 gates; the explicit
+WP-2A authorization defines this narrower implementation.
+
+| ID | Narrow approved decision | Implemented consequence and deferred boundary |
+| --- | --- | --- |
+| WP2A-D01 | Separate central SQLite database. | Host-side central-ingestion module and schema v1; no selection of production or Technical Alpha central storage. PostgreSQL, OpenSearch and files remain later alternatives. |
+| WP2A-D02 | Single coordinated owner, DELETE/EXTRA. | Private directory-inode lock, stable path checks, explicit create/open and verified SQLite settings; process tests do not prove host-power-loss behavior. |
+| WP2A-D03 | Strict versioned immutable synthetic envelope. | Canonical JSON, exact payload bytes and compact witness reference; no Manager-source or M4 registry change. |
+| WP2A-D04 | Receiver-owned synthetic principal binding. | Separate trusted context, persisted namespace/operation/version/generation binding and append-only history; no real authentication or distributed fence. |
+| WP2A-D05 | Atomic envelope and receipt persistence. | One T2 transaction binds envelope, exact payload, evidence, receipt and per-namespace commit sequence; local T1 pending state remains unchanged. |
+| WP2A-D06 | Exact-byte receipt replay and conflict refusal. | Current authorization is rechecked; equivalent retry returns persisted bytes, while changed identity/provenance/payload/position/coverage is refused. |
+| WP2A-D07 | Bounded admission, startup audit and restore block. | Synthetic logical limits, complete recovery audit and durable declared-restore refusal; no automatic repair, restore reconciliation, retention or rollback detection guarantee. |
+| WP2A-D08 | Early offline dependency exception. | Limited to WP-2A. M5.1, M5.2 and M5.3 remain open, and N-08 still requires process and host-crash evidence before live integration. |
+
+SQLite suits the isolated offline synthetic transaction without a new service
+or dependency. That is not an operational storage decision: concurrency,
+backup/restore, capacity, recovery objectives and production scalability
+must be reviewed separately. The complete byte contracts, resource bounds
+and trust limits are in the central-ingestion README.
+
+Focused WP2A-F01 through F04 remediation keeps schema v1. A fixed logical
+history-row reservation per enabled principal was selected over deleting
+immutable history or treating record capacity as sufficient; it protects
+revocation under normal logical admission exhaustion, subject to physical
+I/O and host failures. The current T1 synthetic contract supports one initial
+activation epoch, so central ingestion refuses a second epoch instead of
+inventing rotation semantics. Compact coordinate comparisons retain
+out-of-order delivery but cannot reconstruct omitted source ranges. Startup
+uses SQL count/length preflight before full semantic audit; those logical
+checks do not prove disk headroom or bound peak SQLite memory.
+
+Focused WP-2A final remediation on 3 December 2026 retains schema v1 and the
+committed T1 initial-epoch rule (one activation with any positive epoch).
+For ordered record ordinals i and j, central admission and startup audit now
+require at least j - i - 1 bytes between their ranges. SQLite connection,
+transaction-start and commit storage faults are classified as
+`storage_io_failure`; rollback cleanup preserves the original error.
+
+On 3 December 2026, the owner accepted WP-2A within its offline synthetic T2
+scope after an independent final-remediation review reported F01-F04 PASS,
+58/58 focused tests and 22,242 additional coordinate checks passed. The
+approved archive and digest are recorded in [project state](PROJECT_STATE.md).
+Schema v1 and the WP2A-D08 dependency-gate boundary are unchanged. This
+acceptance does not approve WP-2B or WP-2C, source admission, live transport,
+host-crash durability, publication, N-08 or M5 closure.

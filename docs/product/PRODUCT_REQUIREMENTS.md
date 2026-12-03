@@ -10,6 +10,13 @@ Status: **proposed product requirements**, first issued 26 November 2026; the sc
 
 **M4/M5 scoped disposition (30 November 2026):** M4 accepts the versioned offline contract, logical generation/cursor model and read-only API at `4da1fef`. Definitive Wazuh version/API selection, real source completeness, durable cursor/publication and crash recovery remain mandatory M5 gates before live integration. The target maturity of the requirements below is unchanged. The imported-alert UI in F-02 remains required for Technical Alpha and before dependent M6/M7 experience claims. See [roadmap](PRODUCT_ROADMAP.md) and [decisions](../decisions.md). The owner formally closed M4 on 30 November 2026 after documentation closeout at `174e345`; M5.1 remains open.
 
+The prior WP-1A.1 statement records its authorization at that time.
+WP-1A.2 was subsequently closed within offline synthetic T1 scope, and the
+owner separately approved an early offline synthetic WP-2A T2 exception.
+WP-2A commits a central envelope and receipt but does not record local
+acknowledgment or retire pending entries. These exceptions do not close
+M5.1–M5.3 or N-08, authorize Manager access, or change Alpha requirements.
+
 ## Functional requirements
 
 | ID | Target | Requirement and testable outcome |

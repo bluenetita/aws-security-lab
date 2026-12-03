@@ -66,6 +66,26 @@ original segment; these checks do not prove arbitrary same-owner database
 tampering or universal provenance. The synthetic metadata cap and local tests
 do not establish real Manager admission or operational capacity.
 
+WP-2A adds a separate private, single-owner synthetic central SQLite store.
+The receiver accepts a trusted test principal context separately from
+untrusted envelope bytes. Its own registry binds principal, namespace,
+operation, envelope version and authorization generation; revocation and
+ingestion serialize in one owner/transaction domain. Current authorization
+and a declared-restore gate are checked for new ingestion and replay.
+One history slot and its charged logical bytes are reserved for revocation of
+each enabled principal. Repeat revocation is idempotent. This prevents normal
+logical capacity exhaustion from blocking revocation, but does not guarantee
+durability under filesystem exhaustion, I/O or host failure.
+Historical binding and generation remain in immutable receipt/history data,
+but a past receipt is not a present permission grant. This synthetic control
+interface does not authenticate an arbitrary caller with code execution and
+does not implement SSH, TLS, credentials or distributed fencing. The
+receiver verifies payload and envelope bytes, not original raw-source bytes
+or the supplied fingerprint's semantic meaning. Local-only records are not
+proved complete by central receipts. Same-owner/privileged tampering, full
+database rollback, host-crash durability and restore reconciliation remain
+outside WP-2A; M5.2/M5.3 and N-08 stay mandatory.
+
 - End-user authentication/MFA, application authorization and multi-tenant isolation.
 - Production TLS termination, customer access gateway, network policy and end-to-end access auditing.
 - Backup/restore with recovery objectives, automated retention and secure data erasure.

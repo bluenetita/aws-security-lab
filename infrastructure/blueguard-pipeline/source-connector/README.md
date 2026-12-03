@@ -58,6 +58,11 @@ capacity calculation still scales with stored payload rows, bounded by the
 limits do not reserve filesystem space, journal headroom or production
 retention. There is no automatic deletion.
 
+The separately authorized WP-2A offline synthetic central receiver has its
+own database and test-only T1 row adapter. It does not change this store,
+deliver pending entries in production, record local receipts or retire them.
+See the central-ingestion README in the sibling directory.
+
 Run the focused synthetic tests with Linux Python and native Linux temporary
 storage:
 

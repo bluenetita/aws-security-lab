@@ -1,5 +1,97 @@
 # Verification matrix and read-only checks
 
+## WP-2A scoped acceptance and local consolidation (3 December 2026)
+
+At baseline `57ac755de6d10583f590c259c4792380962b74e8`, local SHA-256
+verification matched the approved final-remediation archive
+`review/BlueGuard-WP-2A-final-remediation-20261203-57ac755.zip` to
+`62f592bd8133dfb9a1c6494da9ffb9acb9a7654439a736aa21de00fe028ac611`.
+All 13 reviewed candidate files and three unchanged committed review
+dependencies matched the archive manifest; the index was empty before
+closeout. The owner-supplied independent review reported F01-F04 PASS,
+central 26/26, WP-1A 32/32, **58/58** focused tests total and **22,242**
+additional coordinate checks passed, with a GO verdict limited to offline
+synthetic T2. The separate SF-03B-R2 independent offline review reported
+95/95; its files are excluded from this commit.
+
+Fresh local WSL Python runs on the accepted WP-2A candidate passed the
+central focused suite **26/26**, WP-1A focused suite **32/32**, full host
+pipeline suite **99/99**, and unchanged M4 imported-alert/generation suite
+**61/61**. The commands are in the table below. `git diff --check` passed.
+Schema v1 remains unchanged. This verification does not establish operational
+source admission, live transport, host-crash durability, publication, N-08 or
+M5 closure. Source manifest verification is part of local Git consolidation;
+CI remains pending publication.
+
+## WP-2A final F02/F04 remediation (3 December 2026)
+
+The owner reported integrity verification of the 2 December replacement
+archive and independent reproduction of F02 and F04; F01 and F03 passed
+focused independent checks. On the unstaged local candidate at baseline
+`57ac755`, WSL Python and native Linux temporary SQLite storage passed the
+expanded central suite **26/26**. The added cases cover both impossible
+delivery orders, multiple omitted ordinals, valid non-adjacent and adjacent
+delivery, persisted inconsistency at startup, and SQLite connect, begin,
+commit and rollback-failure classification. The unchanged WP-1A focused
+suite passed **32/32**, the full host pipeline suite **99/99**, and the unchanged M4
+imported-alert/generation suite **61/61**. `git diff --check` passed (with
+working-copy line-ending warnings from Git). Exact commands, from the
+repository root except the M4 command from `applications/blueguard-api`:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Central focused | `python3 -B -m unittest discover -s tests/host_pipeline -p test_central_ingestion.py -q` | 26/26 passed |
+| WP-1A focused | `python3 -B -m unittest discover -s tests/host_pipeline -p test_source_connector_local.py -q` | 32/32 passed |
+| Full host | `python3 -B -m unittest discover -s tests/host_pipeline -q` | 99/99 passed |
+| M4 imported-alert/generation | `python3 -B -m unittest tests.test_imported_alerts tests.test_imported_generation -q` | 61/61 passed |
+
+No schema, manifest, CI, image or live operation was run.
+
+## WP-2A offline synthetic T2 (2 December 2026)
+
+Focused WP2A-F01 through F04 remediation was run on the same unstaged branch
+and baseline HEAD `57ac755` using WSL Python and native Linux temporary
+storage. The expanded central suite passed 22/22, unchanged WP-1A focused
+suite 32/32, full host suite 95/95, and unchanged M4 identity/generation
+suites 61/61. Exact commands (from the repository root except the last):
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Central focused | `python3 -B -m unittest discover -s tests/host_pipeline -p test_central_ingestion.py -q` | 22/22 passed |
+| WP-1A focused | `python3 -B -m unittest discover -s tests/host_pipeline -p test_source_connector_local.py -q` | 32/32 passed |
+| Full host | `python3 -B -m unittest discover -s tests/host_pipeline -q` | 95/95 passed |
+| M4 identity/generation, from `applications/blueguard-api` | `python3 -B -m unittest tests.test_imported_alerts tests.test_imported_generation -q` | 61/61 passed |
+
+The first post-edit 13-test run failed one old expectation: the strengthened
+codec now rejects an impossible coverage/ordinal pair as `invalid_context`
+before the later duplicate-coverage check. The expectation was updated and
+the expanded suite passed. These checks are process-level synthetic evidence,
+not an independent security review, filesystem-full test or N-08 host-crash
+validation. No CI, manifest, image or live operation was run.
+
+The owner approved an early dependency exception limited to WP-2A. On
+baseline 57ac755, fresh local WSL Python 3.12.3 runs used native Linux
+temporary SQLite storage. Exact commands and results:
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| Repository root | python3 -B -m unittest discover -s tests/host_pipeline -p test_central_ingestion.py -q | 13/13 passed |
+| Repository root | python3 -B -m unittest discover -s tests/host_pipeline -p test_source_connector_local.py -q | 32/32 passed, unchanged WP-1A |
+| Repository root | python3 -B -m unittest discover -s tests/host_pipeline -q | 86/86 passed |
+| applications/blueguard-api | python3 -B -m unittest tests.test_imported_alerts tests.test_imported_generation -q | 61/61 passed, unchanged M4 suites |
+
+The first focused run failed one test because its purported conflicting
+payload equaled the committed payload; the fixture was corrected and the
+expanded suite passed. Tests include a test-only adapter reading committed
+T1 rows, injected rollback between central envelope and receipt writes,
+startup refusal of missing or corrupt evidence, and harness-owned child
+termination before and after central commit. They do not establish host
+power-loss durability, real authentication, Manager continuity, restore
+reconciliation, production capacity, source admission or N-08. CI #14
+SUCCESS is owner-supplied baseline information for 57ac755 and does not
+validate these unstaged WP-2A edits. No images, manifest or live resources
+were checked in this offline slice.
+
 ## WP-1A.2 focused security review remediation (2 December 2026)
 
 The independent reviewer reported archive integrity and 29/29 focused tests

@@ -21,6 +21,14 @@ M4 local evidence on 30 November 2026: 141 application tests with 87 subtests, 4
 
 The [ADR list and scoped dispositions](../decisions.md) cover modular boundaries, imported-alert provenance, Wazuh APIs, replay/publication, quality policy, correlation identity, private access, persistent storage, and licensing. M4 establishes abstract source identity and initial source-state semantics. Before live M5, establish preliminary access/threat and retention/recovery requirements. Before affected M6 implementation, resolve applicable ownership, licensing, and provenance. Product MVP controls and persistent storage design are M8 gates. PostgreSQL remains only a storage candidate.
 
+The owner separately approved an early dependency-gate exception limited to
+offline synthetic WP-2A T2 central ingestion on 2 December 2026. Its
+separate SQLite receiver, envelope and receipt do not close M5.1/M5.2/M5.3
+or advance M5.5 operational admission. The sequence below remains the
+required gate for real transport, restore, source admission and live
+integration. See the [WP-2A decision](../decisions.md) and
+[project state](../PROJECT_STATE.md).
+
 ### M5 phase sequence (design plan; no phase closed by this rebaseline)
 
 1. **M5.1 — Source feasibility and architecture direction:** obtain focused manager-stream evidence and assess identity, continuity and activation boundary; this does not establish operational admission or implemented durability.
