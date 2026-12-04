@@ -7,7 +7,7 @@ This directory contains the recovered **v0.5.0-rc4** FastAPI application and reg
 - `app/main.py`: REST endpoints and entrypoint.
 - `app/schemas.py`, `app/store.py`: Pydantic models and synthetic-alert loader.
 - `app/zeek.py`, `app/zeek_api.py`: Zeek snapshot models and API.
-- `app/static/`: HTML/CSS/JavaScript dashboard and Zeek connection view.
+- `app/static/`: HTML/CSS/JavaScript dashboard, imported-alert workspace and Zeek connection view.
 - `app/telemetry_health.py`: snapshot health assessment.
 - `app/publisher_health.py`: publisher heartbeat assessment.
 - `app/ingestion_health.py`: ingestion health assessment.
@@ -55,3 +55,80 @@ future connector must prove physical-record identity and continuity, durably
 commit before acknowledging delivery, and publish a separate read revision.
 No live source is configured. See [decisions](../../docs/decisions.md) and
 [project state](../../docs/PROJECT_STATE.md).
+
+## F-02 local UI preview
+
+The imported-alert workspace is the default view. It reads the existing M4
+source-state, list and detail routes. The normal application remains
+unconfigured: it shows an unavailable state and no imported rows. The legacy
+synthetic overview, Zeek connections and Telemetry Quality views remain in
+the navigation. The workspace shows acquisition outcome, publication freshness
+and independently observed source health separately. It supports the M4
+source, severity, exact rule and bounded UTC time filters, manual refresh and
+opaque-token pagination. All details are read-only and use supported envelope
+fields; raw source documents are never rendered.
+
+The refined workspace uses a compact 1/6/24-hour toolbar; **More filters**
+contains custom UTC boundaries, the fixed configured source and page size.
+Time presets use the published generation time and the API's half-open UTC
+window. The severity icon represents normalized severity, not an inferred
+detection category. The panel groups event context and both severity values;
+technical identifiers are expandable. At narrower widths it opens as a
+scrollable drawer with close, backdrop and Escape interactions.
+
+`GET /api/v1/offline-preview` is a narrow same-origin UI provenance marker:
+`{"schema_version":1,"mode":"normal"}` in the normal app and
+`{"schema_version":1,"mode":"offline_fixture"}` in the explicit preview.
+It is not part of the M4 alert contract. The UI requires a valid positive
+marker on every list refresh before showing any alert. A missing, malformed,
+failed or timed-out marker leaves provenance unverified and shows no rows.
+Failed source-state or list requests clear current assurance, count,
+generation, selection and pagination; successful empty pages stay distinct.
+
+From `applications/blueguard-api/`, with WSL Python 3.12+ and the existing
+`requirements-dev.txt` installed in a local `.venv` (`python3 -m venv .venv`,
+then `.venv/bin/python -m pip install -r requirements-dev.txt` in an authorized
+package environment):
+
+```bash
+.venv/bin/python -B -m uvicorn app.main:app --host 127.0.0.1 --port 8080
+```
+
+Open `http://127.0.0.1:8080/`. The imported view should say **Source
+unconfigured**; the separate legacy synthetic and Zeek views remain accessible.
+Stop with Ctrl+C. To activate the controlled, isolated fixture preview,
+stop that process and run instead:
+
+```bash
+.venv/bin/python -B -m uvicorn app.offline_preview:app --host 127.0.0.1 --port 8080
+```
+
+Open the same URL. The preview creates nine invented imported-contract samples
+at process startup and labels the entire workspace and every row **Offline
+Fixture**. It uses documentation-only identities and no Wazuh connection.
+The source-health observation stays **Unknown**. Open **More filters** and
+choose page size 5 to exercise next/previous pagination; select a row for the
+investigation panel, then try
+severity or exact rule filters. The preview module rejects non-loopback
+requests and is not imported by the normal application or container command.
+Stop with Ctrl+C. A restart creates a new fixture generation and timestamps.
+
+### Manual browser acceptance
+
+The owner reports completing this checklist and accepting the refined desktop
+design on 4 December 2026. The checks remain useful for future UI changes;
+the agent's fresh automated validation used a simulated DOM, not a browser.
+
+With the preview running, inspect at 1920×1080 and 1440×900. Confirm the
+reference-inspired sidebar, mesh lighting, compact toolbar and wide panel;
+roughly seven to nine rows should fit in the initial desktop view when the
+panel is open, depending on browser fonts and scaling. Select a row by mouse
+and Enter/Space; check the supported summary, source, UTC time, original and
+normalized severity, provenance and expandable identifiers. Test severity,
+exact rule, 1/6/24-hour and custom UTC filters, page size 5 and next/previous.
+At a narrow viewport, open and dismiss the detail drawer by Close, backdrop
+and Escape, and open the navigation menu. In browser developer tools, block
+`/api/v1/offline-preview`, then refresh: no rows or current indicators may
+remain. Unblock it and refresh to recover. Repeat with the imported-alert list
+request blocked to check failed-refresh invalidation. Do not treat the
+fixture's successful acquisition or empty filtered results as source health.

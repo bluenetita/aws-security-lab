@@ -1,5 +1,19 @@
 # System architecture
 
+**F-02 reviewed local UI (4 December 2026):** The static FastAPI page offers
+an imported-alert workspace over the existing M4 read-only source-state, list
+and detail routes. The normal dependency provider remains unconfigured. A
+separate `app.offline_preview` entrypoint injects one controlled fixture state
+for loopback interaction, without changing the imported-alert contract or host
+pipeline. The narrow, same-origin `GET /api/v1/offline-preview` marker returns
+an explicit `normal` mode in `app.main` and `offline_fixture` only through the
+preview entrypoint's dependency override. The UI requires this marker before
+rendering imported-alert rows; failed identification exposes no alert data.
+The frontend keeps acquisition outcome,
+publication freshness and independent source observation distinct. Existing
+synthetic and Zeek/Quality views remain separate. This is local source work,
+not an operational Wazuh connection or deployment.
+
 ## Deployment topology
 
 **Environment:** AWS region `eu-south-1`, private lab subnet `10.20.1.0/24`, k3s on two EC2 instances.

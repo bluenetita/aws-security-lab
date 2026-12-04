@@ -4,6 +4,25 @@ BlueGuard is an experimental network-telemetry platform built on **Amazon EC2, k
 
 **Scope:** controlled cybersecurity laboratory. The recorded evidence does **not** establish a production SIEM, intrusion-detection engine, managed SOC service or customer-ready application.
 
+## F-02 imported-alert WebApp — consolidated 4 December 2026
+
+The reviewed F-02 frontend adds a read-only imported-alert
+workspace backed by the existing M4 API. Its normal runtime has no configured
+imported source and displays that state explicitly. An isolated loopback-only
+fixture preview can be started for interaction; every sample is labeled
+**Offline Fixture**, and independently observed source health remains unknown.
+The prior synthetic overview, Zeek connection view and Telemetry Quality Gate
+remain accessible. This source-level UI work has no live Wazuh feed or verified
+deployment. See the [application preview instructions](applications/blueguard-api/README.md#f-02-local-ui-preview)
+and [project state](docs/PROJECT_STATE.md) for validation provenance.
+
+The 3 December refinement compacts the alert workspace, adds severity-based
+local iconography and a wider structured investigation panel, and fails closed
+when its same-origin UI provenance marker cannot be verified. Failed refreshes
+clear current assurance and pagination. The owner reports completing the
+desktop visual and manual browser acceptance checks; this does not establish
+deployed behavior.
+
 ## Implementation status — 24 November 2026
 
 | Component | Verified implementation | Status |
@@ -26,8 +45,9 @@ versioned imported-alert contract, strict synthetic-fixture normalization,
 logical in-memory generation/cursor consistency, source-state modeling, and
 separate read-only list, detail and source-state API routes. The runtime has no
 configured imported source by default, so the new routes return 503. The seven
-dashboard alert examples remain synthetic. There is no imported-alert UI,
-live Wazuh acquisition, durable publisher or crash recovery.
+dashboard alert examples remain synthetic. At that M4 commit there was no
+imported-alert UI; live Wazuh acquisition, durable publisher and crash recovery
+remain absent after F-02.
 
 The project owner supplied successful BlueGuard CI #9 logs for implementation
 commit `4da1fef`: 176 indexed checksums, 41 host tests, 141 application tests

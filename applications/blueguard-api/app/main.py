@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -36,6 +36,17 @@ app.include_router(publisher_router)
 app.include_router(ingestion_router)
 app.include_router(quality_router)
 app.include_router(imported_alerts_router)
+
+
+def get_ui_mode() -> str:
+    """Positive same-origin identity for the normal, source-unconfigured UI."""
+    return "normal"
+
+
+@app.get("/api/v1/offline-preview", include_in_schema=False)
+def ui_mode(mode: str = Depends(get_ui_mode)):
+    # This marker is UI provenance context, not part of the M4 alert contract.
+    return {"schema_version": 1, "mode": mode}
 
 
 @app.middleware("http")

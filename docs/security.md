@@ -1,5 +1,25 @@
 # Security controls and residual risk
 
+**F-02 reviewed local implementation (4 December 2026):** The imported-alert workspace uses
+same-origin, read-only M4 requests, safe DOM text assignment, bounded response
+and request duration, and stale-response guards. It adds no public route or
+relaxes the existing CSP or container controls. The normal runtime remains
+unconfigured. The separate offline preview entrypoint is for loopback use
+only, rejects non-loopback requests and labels fixture content explicitly.
+The API still has no end-user authentication or authorization; this UI change
+does not alter the private-access requirement.
+
+F02-F01 remediation makes the same-origin mode response positive in both
+entrypoints and requires exact version/mode fields. HTTP failure, malformed
+response or timeout invalidates the displayed mode before any source/list
+request; fixture rows cannot fall back to an imported label. F02-F02
+remediation clears current acquisition, freshness, source observation,
+generation, count, selection and page controls on failed refreshes. The
+frontend retains no unlabeled last-known assurance. These are presentation
+controls, not authentication or proof of source provenance. The owner reports
+independent offline verification that F02-F01 and F02-F02 are remediated.
+Any later merge still follows the repository's maintainer review requirement.
+
 This is a **laboratory configuration**, not a customer-facing security service. The existence of a control below is based on the observed setup; it does not imply comprehensive hardening.
 
 ## Implemented controls

@@ -1,5 +1,19 @@
 # Known limitations and work remaining
 
+**F-02 reviewed implementation (4 December 2026):** The previously documented
+absence of an imported-alert UI applies to the committed M4 baseline. This
+source change provides the read-only UI and an isolated offline
+fixture preview. It does not configure a real imported source, prove Wazuh
+acquisition, add authentication, resolve unsigned page-token/log exposure,
+or establish deployment. The older M4 limitation rows below retain their
+dated baseline scope; these remaining integration and assurance risks persist.
+The 3 December refinement fixes the reviewed F02-F01/F02-F02 presentation
+failures in local source and executable simulated-DOM checks. The owner reports
+completing manual browser acceptance and accepting the refined desktop design;
+the agent's local automation did not independently exercise a real browser.
+The mode marker is same-origin UI
+context, not an authentication or source attestation mechanism.
+
 | Priority | Area | Current limitation | Required work |
 |---|---|---|---|
 | High | Reproducibility | CI built the consolidated rc4 application image at `caa8ce1`; bit-for-bit image reproducibility, reproducible provisioning and fresh end-to-end AWS validation remain unverified | Pin dependencies and base digest; establish reproducible provisioning and test image reproducibility |

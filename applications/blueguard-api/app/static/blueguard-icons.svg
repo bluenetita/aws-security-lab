@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <symbol id="overview" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9h-6v-6H9v6H3z"/></symbol>
+  <symbol id="alerts" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5m0 3v.1"/></symbol>
+  <symbol id="connections" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8m7-8-5 8"/></symbol>
+  <symbol id="quality" viewBox="0 0 24 24"><path d="M12 2 21 6v6c0 5-3.5 8-9 10-5.5-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="severity-critical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+  <symbol id="severity-high" viewBox="0 0 24 24"><path d="M12 2 3 20h18z"/><path d="M12 9v5m0 3v.1"/></symbol>
+  <symbol id="severity-medium" viewBox="0 0 24 24"><path d="M12 2 20 7v10l-8 5-8-5V7z"/><path d="M8 13h8m-4-4v8"/></symbol>
+  <symbol id="severity-low" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v7m0-10v.1"/></symbol>
+  <symbol id="severity-unknown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1 1-2 1.5-2 3M12 17v.1"/></symbol>
+</svg>

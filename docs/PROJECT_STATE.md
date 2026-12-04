@@ -1,5 +1,95 @@
 # BlueGuard project state
 
+F-02 consolidation checkpoint: 4 December 2026. At pre-consolidation HEAD
+`947482c938ccd73e9ec2aec4c658af40474367f8` on
+`feat/m4-wazuh-alert-contract`, the 17 intended F-02 implementation, test and
+documentation files matched the reviewed archive byte for byte. The archive
+`review/BlueGuard-F02-refinement-remediation-20261203-947482c.zip` matched
+owner-supplied SHA-256
+`4832da4e64c1efeddc384217b1841b029675ce98273af4539a35559b25d3d710`;
+all 57 included repository files matched the local working tree. The owner
+reviewed archive included two extra terminal blank lines in
+`app/offline_preview.py`; these were removed after the archive comparison to
+make the staged whitespace check pass, without changing executable statements.
+The staged index manifest verified 190 canonical Git checksums. The owner
+reports that independent offline review succeeded and separately verified
+F02-F01 (mode provenance fail-open) and F02-F02 (stale assurance indicators)
+as remediated. The owner also reports completing manual browser acceptance
+and accepting the refined desktop design. The agent did not independently
+receive browser run artifacts or reproduce the visual checks.
+
+Fresh WSL Python 3.12.3 validation on this candidate passed the full
+application suite (143 tests and 87 subtests), focused UI/API provenance and
+security-header tests (9 tests), the full host pipeline suite (99 tests),
+and `.venv/bin/python -m pip check`. Both pytest runs reported the existing
+Starlette/TestClient deprecation warning. The shipped JavaScript and test
+harness parsed in V8; the executable simulated-DOM state-transition harness
+passed. `git diff --check` and the final staged `git diff --cached --check`
+passed. These are local offline checks, distinct
+from the owner-reported independent review and browser acceptance. The F-02
+implementation provides only a read-only imported-alert UI and isolated
+fixture preview; it does not admit a Wazuh source, close M5 integration,
+change WP-2A or the Telemetry Quality Gate v1, or establish production or
+deployment assurance. The same-origin mode marker is UI context, not source
+attestation or authentication. NTC-01 is the next separately scoped offline
+activity after this consolidation checkpoint; no NTC implementation is part
+of F-02.
+
+F-02 refinement checkpoint: 3 December 2026. The owner supplied
+`review/BlueGuard-F02-Current-UI.png` as a screenshot of the first preview and
+confirmed that the approved `review/BlueGuard-F02-UI-Reference.webp` remains
+the visual target. Both are untracked review artifacts. The unstaged candidate
+now has a denser toolbar, layered local SVG mesh, refined sidebar and
+severity-based icons, and a wider grouped investigation panel with a
+responsive drawer. It still uses only M4 alert fields and preserves the
+normal unconfigured runtime. F02-F01 adds a positive same-origin UI mode marker
+for both normal and fixture entrypoints; missing, failed, malformed or timed-out
+identification shows no alert rows. F02-F02 clears current assurance,
+generation, count, selection and pagination on failed refreshes. The marker is
+UI provenance context, not source attestation or authentication. The M4 alert
+contract, host pipeline and deployment configuration are unchanged.
+
+Fresh WSL application regression passed **143 tests and 87 subtests** with one
+existing Starlette/TestClient deprecation warning; the full host suite passed
+**99/99**, and `.venv/bin/python -m pip check` found no broken requirements.
+The shipped JavaScript parsed in V8 and executable simulated-DOM transition
+checks passed for normal/fixture modes, marker failures and timeout, stale
+responses, failed refresh and recovery, empty/unconfigured states, filtering,
+pagination and detail selection. Local SVG assets parsed as XML. Browser
+inventory remained empty, so the refined layout and JavaScript behavior have
+not been validated in a real browser by the agent. The owner-supplied first
+preview screenshot is before this refinement. The candidate remains unstaged
+and requires owner visual acceptance and focused maintainer/security review;
+no CI, live Wazuh, AWS or deployment evidence is claimed.
+
+F-02 local candidate update: 3 December 2026. At pre-edit HEAD
+`947482c938ccd73e9ec2aec4c658af40474367f8` on
+`feat/m4-wazuh-alert-contract`, the working tree contained only unrelated
+untracked `review/` and `experiments/` artifacts. The owner supplied BlueGuard
+CI #15 success for that HEAD; this run was not independently queried here.
+Fresh read-only `scripts/source_manifest.py --check` verified 182 indexed
+checksums before F-02 edits. The owner supplied the approved
+`review/BlueGuard-F02-UI-Reference.webp`; its local SHA-256 matched
+`75bfc8f180d9a5019117ee6c7991e8ba652bcc1cbee1d495dbc36e1e20e25f7b`.
+The scoped, uncommitted F-02 candidate adds a read-only imported-alert UI over
+the unchanged M4 list, detail and source-state routes, keeps the normal runtime
+unconfigured, and provides an explicit isolated loopback-only offline fixture
+preview. It preserves the legacy synthetic and Zeek views. The UI displays
+acquisition outcome, publication freshness and independently observed source
+health separately; a successful empty page makes no health claim. The preview
+labels samples as Offline Fixture and does not connect to Wazuh. No Git stage,
+commit, CI, live operation or deployment is included in this candidate.
+Fresh WSL Python 3.12.3 validation in the repository-local `.venv` passed
+`pip check`, the full application suite (**143 passed, 87 subtests, one
+Starlette/TestClient deprecation warning**), including new F-02 normal-runtime
+and isolated-preview route tests, and the full host pipeline suite (**99/99**)
+using system Python. The loopback-only preview server started and shut down
+cleanly. Browser inventory contained no browser surface and the Windows
+computer-use helper could not connect, so JavaScript interaction and visual
+screenshots remain unverified. These are local offline checks; no CI or
+deployment claim follows from them. Historical descriptions of "no imported-alert UI" in older
+M4 baseline sections refer to their dated commits, not this F-02 candidate.
+
 Update: 3 December 2026. The owner approved scoped technical acceptance and
 local Git consolidation of the final WP-2A offline synthetic T2 candidate.
 The supplied independent review reports F01-F04 PASS, 26/26 central and 32/32
@@ -473,7 +563,12 @@ The API has no end-user authentication or authorization and must remain private.
 
 ## 7. Current development phase
 
-The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03's Indexer interface remains a historical candidate, while SC-D01–SC-D10 prioritize a Source Connector candidate pending M5.1 feasibility and later operational admission. P-07–P-09 remain open. M5.1 is an open feasibility and architecture-direction gate. There is no filesystem publisher, live collector, imported-alert UI, live crash-durable cursor or live Wazuh path. Only the separately approved offline WP-1A.1, WP-1A.2 and WP-2A slices are implemented; further M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
+The existing rc4 deployment remains a **Laboratory Baseline**, version `v0.5.0-rc4`; the M4 source has no verified deployment. M2 product definition is complete per the project owner. M3.1 source/CI evidence, M3.2 local environment, M3.3 host reliability and M3.4 Zeek policy verification are technically complete within their documented scopes. The final M3 assessment was **CONDITIONAL GO for offline M4 development only**; its documentation parent is `906f04c`. The M4 offline implementation at `4da1fef` and formal M4 closure were approved by the owner on 30 November 2026. GitHub Actions run and step conclusions were independently verified for #9 at `4da1fef` and #10 at documentation HEAD `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. P-01/P-02 and the initial offline portions of P-04/P-05/P-06 have scoped approval; P-03's Indexer interface remains a historical candidate, while SC-D01–SC-D10 prioritize a Source Connector candidate pending M5.1 feasibility and later operational admission. P-07–P-09 remain open. M5.1 is an open feasibility and architecture-direction gate. There is no filesystem publisher, live collector, live crash-durable cursor or live Wazuh path. The separately approved offline WP-1A.1, WP-1A.2 and WP-2A slices and the F-02 read-only UI are source-level implementations; further M5 implementation and live integration are not authorized. Zeek CI and default-limit detector measurements are due no later than M6 Detection Pack acceptance. The next maturity levels are **Technical Alpha**, **Product MVP**, and **Commercial Release**; none is implemented or approved for release.
+
+F-02 adds a reviewed local imported-alert UI after the baseline summary in
+section 7. Its independent offline review and owner browser acceptance are
+reported above. It does not change the laboratory deployment or close the
+integrated Technical Alpha gate, M5.1–M5.3 or N-08.
 
 ## 8. Next proposed milestones
 

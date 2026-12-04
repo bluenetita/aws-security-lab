@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,30 +11,61 @@
   <link rel="stylesheet" href="/static/publisher-health.css">
   <link rel="stylesheet" href="/static/ingestion-health.css">
   <link rel="stylesheet" href="/static/telemetry-quality.css">
+  <link rel="stylesheet" href="/static/blueguard-ui.css">
   <script src="/static/app.js" defer></script>
   <script src="/static/zeek.js?v=0.5.0-rc4" defer></script>
   <script src="/static/telemetry-health.js" defer></script>
   <script src="/static/publisher-health.js" defer></script>
   <script src="/static/ingestion-health.js" defer></script>
   <script src="/static/telemetry-quality.js" defer></script>
+  <script src="/static/imported-alerts.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navigazione principale">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">◆</span>BlueGuard</div>
+      <div class="brand"><img class="brand-mark" src="/static/blueguard-mark.svg" alt=""><span>BlueGuard<small>CYBERSECURITY MONITORING</small></span></div>
       <div class="nav-group-label">WORKSPACE</div>
-      <a class="nav-item selected" href="/" aria-current="page"><span aria-hidden="true">◫</span> Panoramica</a>
-      <a class="nav-item" href="#zeek-connections"><span aria-hidden="true">≋</span> Connessioni Zeek</a>
-      <div class="nav-item disabled"><span aria-hidden="true">◈</span> Fonti dati <small>Presto</small></div>
-      <div class="nav-item disabled"><span aria-hidden="true">▤</span> Report <small>Presto</small></div>
+      <a class="nav-item" href="#overview" data-nav="overview"><svg class="nav-icon" aria-hidden="true"><use href="/static/blueguard-icons.svg#overview"></use></svg> Overview</a>
+      <a class="nav-item selected" href="#imported-alerts" data-nav="imported-alerts" aria-current="page"><svg class="nav-icon" aria-hidden="true"><use href="/static/blueguard-icons.svg#alerts"></use></svg> Imported Alerts</a>
+      <a class="nav-item" href="#zeek-connections" data-nav="zeek-connections"><svg class="nav-icon" aria-hidden="true"><use href="/static/blueguard-icons.svg#connections"></use></svg> Zeek Connections</a>
+      <a class="nav-item" href="#telemetry-quality" data-nav="telemetry-quality"><svg class="nav-icon" aria-hidden="true"><use href="/static/blueguard-icons.svg#quality"></use></svg> Telemetry Quality</a>
       <div class="sidebar-end">
         <div class="sidebar-label">AMBIENTE</div>
-        <div class="environment">AWS · eu-south-1</div>
-        <div class="sidebar-note">Prototipo didattico. Nessun dato cliente collegato.</div>
+        <div class="environment">Private laboratory</div>
+        <div class="sidebar-note">Read-only analysis. Imported source unconfigured by default.</div>
       </div>
     </aside>
     <main class="main-content">
-      <div class="topbar"><span class="crumb">Security Operations <span>/</span> Overview</span><span class="version">v0.5.0-rc4 · lab</span></div>
+      <div class="topbar"><button class="mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-expanded="false" aria-label="Toggle navigation">☰</button><span class="crumb">Security Operations <span>/</span> <span id="current-view-label">Imported Alerts</span></span><span class="topbar-right"><span id="global-provenance" class="global-provenance">Checking provenance</span><span class="version">v0.5.0-rc4 · private lab</span></span></div>
+      <section id="imported-alerts" class="imported-workspace" aria-labelledby="imported-title">
+        <div class="workspace-main">
+          <div class="workspace-kicker"><span class="kicker-line"></span> ALERTS WORKSPACE</div>
+          <div class="workspace-heading"><h1 id="imported-title">Imported Alerts</h1><span id="imported-mode" class="provenance-tag">VERIFYING MODE</span></div>
+          <p class="workspace-intro">Versioned, read-only alert analysis with explicit source and publication context.</p>
+          <div class="assurance-strip" aria-label="Imported alert data assurance">
+            <div><span>ACQUISITION OUTCOME</span><strong id="imported-acquisition">Checking…</strong></div>
+            <div><span>PUBLICATION FRESHNESS</span><strong id="imported-freshness">Checking…</strong></div>
+            <div><span>OBSERVED SOURCE HEALTH</span><strong id="imported-health">Checking…</strong></div>
+            <div><span>DATA PROVENANCE</span><strong id="imported-provenance">Verifying…</strong></div>
+          </div>
+          <form id="imported-filters" class="imported-filters">
+            <div class="filter-toolbar">
+              <div class="time-presets" role="group" aria-label="Time range before publication"><span>TIME RANGE</span><div><button type="button" data-imported-window="1" aria-pressed="false">1H</button><button type="button" data-imported-window="6" aria-pressed="false">6H</button><button type="button" data-imported-window="24" aria-pressed="true">24H</button></div></div>
+              <label class="toolbar-field">SEVERITY<select id="imported-severity"><option value="">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="unknown">Unknown</option></select></label>
+              <label class="toolbar-field toolbar-rule">RULE ID<input id="imported-rule" type="search" maxlength="80" placeholder="Exact rule ID"></label>
+              <button type="submit" class="refresh toolbar-apply">Apply</button>
+              <button id="imported-refresh" type="button" class="zeek-reset toolbar-refresh" aria-label="Refresh imported alerts">↻</button>
+            </div>
+            <details id="imported-advanced" class="advanced-filters"><summary>More filters <span aria-hidden="true">⌄</span></summary><div class="advanced-grid"><label>From (UTC)<input id="imported-from" type="datetime-local" step="1"></label><label>To (UTC)<input id="imported-to" type="datetime-local" step="1"></label><label>Configured source<input id="imported-source" type="text" placeholder="Source unavailable" maxlength="64" readonly></label><label>Page size<select id="imported-limit"><option value="20">20 alerts</option><option value="5">5 alerts</option><option value="50">50 alerts</option><option value="100">100 alerts</option></select></label><button type="button" id="imported-clear" class="zeek-reset">Clear filters</button></div><p>Custom UTC windows are limited to 24 hours. The source is fixed by the current publication.</p></details>
+          </form>
+          <div class="list-heading"><div><h2>Alert explorer</h2><p><span id="imported-page-label">Awaiting source state</span><span class="list-separator" aria-hidden="true">·</span><span id="imported-status" role="status" aria-live="polite">Checking…</span></p></div><span id="imported-generation" class="generation-label">No current generation</span></div>
+          <div class="table-container imported-table"><table><thead><tr><th>Alert / summary</th><th>Severity<br><small>normalized / original</small></th><th>Source</th><th>Rule ID</th><th>Event time (UTC)</th><th>Provenance</th></tr></thead><tbody id="imported-body"></tbody></table></div>
+          <div class="pagination"><button type="button" id="imported-prev" class="zeek-reset" disabled>← Previous</button><span id="imported-page-number">Page 1</span><button type="button" id="imported-next" class="zeek-reset" disabled>Next →</button></div>
+        </div>
+        <aside id="imported-detail" class="investigation-panel" aria-labelledby="imported-detail-title" tabindex="-1"><div class="investigation-head"><span>ALERT DETAIL</span><button id="imported-close" type="button" aria-label="Close alert detail">×</button></div><h2 id="imported-detail-title">Investigation</h2><div id="imported-detail-content" class="investigation-empty" aria-live="polite">Select an alert to inspect its supported structured details. No raw event payload is exposed.</div></aside>
+        <button id="imported-backdrop" class="investigation-backdrop" type="button" aria-label="Close alert investigation" hidden></button>
+      </section>
+      <div id="legacy-overview" lang="it" hidden>
       <section class="heading-row">
         <div><div class="eyebrow">NETWORK THREAT MONITORING</div><h1>Panoramica sicurezza</h1><p>Eventi di rete, stato delle fonti e analisi iniziale.</p></div>
         <button class="refresh" id="refresh" type="button">Aggiorna dati</button>
@@ -286,6 +317,7 @@
         <div class="panel-footer"><span id="zeek-last-updated">—</span> · Aggiornamento automatico ogni 30 s nella sezione Zeek · Acquisizione periodica (non live).</div>
       </section>
       <footer class="footer">BlueGuard prototype · Alert sintetici + telemetria Zeek acquisita · Non live · Nessun accesso pubblico configurato</footer>
+      </div>
     </main>
   </div>
 </body>

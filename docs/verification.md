@@ -1,5 +1,82 @@
 # Verification matrix and read-only checks
 
+## F-02 consolidation validation (4 December 2026)
+
+At HEAD `947482c938ccd73e9ec2aec4c658af40474367f8`, the reviewed F-02
+archive matched its expected SHA-256
+`4832da4e64c1efeddc384217b1841b029675ce98273af4539a35559b25d3d710`.
+All 57 included repository files matched the working tree; the nine changed
+tracked files and eight new scoped files matched the archive review manifest.
+After comparison, two extra terminal blank lines were removed from the preview
+module so that the staged whitespace check passed. Executable statements were
+unchanged. The final staged manifest verified 190 canonical Git checksums.
+The owner reports a successful independent offline review, separate verification
+of F02-F01 and F02-F02 remediation, completed manual browser acceptance, and
+acceptance of the refined desktop design. Those are owner-reported outcomes;
+the agent did not independently reproduce the real-browser checks.
+
+| Environment | Fresh check | Result |
+| --- | --- | --- |
+| WSL Python 3.12.3, app-local `.venv` | `.venv/bin/python -B -m pytest -q` | 143 passed, 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| WSL Python 3.12.3, app-local `.venv` | `.venv/bin/python -B -m pytest -q tests/test_imported_ui.py tests/test_api.py` | 9 passed; the same warning |
+| WSL system Python, repository root | `python3 -B -m unittest discover -s tests/host_pipeline -p "test_*.py" -q` | 99 passed |
+| App-local `.venv` | `.venv/bin/python -m pip check` | No broken requirements |
+| V8 JavaScript runtime | Parse shipped `imported-alerts.js` and transition harness; run `runBlueGuardUITests(source)` | Passed executable state-transition scenarios |
+| Git working tree and index | `git diff --check`; `git diff --cached --check` | Both passed after staging |
+
+The simulated DOM does not establish real-browser rendering. No live Wazuh,
+AWS, deployment, production readiness, or M5 closure follows from these checks.
+
+## F-02 refinement and F02-F01/F02-F02 remediation (3 December 2026)
+
+The owner supplied the current-preview screenshot
+`review/BlueGuard-F02-Current-UI.png`; local SHA-256 was
+`5049d595b72d7fe4286f590fdb6402112a72ddacd94db9c2991c278ea12e393d`.
+It shows the first F-02 candidate before this refinement. The approved target
+`review/BlueGuard-F02-UI-Reference.webp` was accessible and retained its
+previously verified SHA-256. No live source or infrastructure was queried.
+
+| Environment | Check | Result |
+| --- | --- | --- |
+| WSL Python 3.12.3, app-local `.venv` | `.venv/bin/python -m pip check` | No broken requirements |
+| WSL Python 3.12.3, `applications/blueguard-api/` | `.venv/bin/python -B -m pytest -q` | 143 passed, 87 subtests, one existing Starlette/TestClient deprecation warning; includes normal/preview mode, private headers and M4 API compatibility |
+| WSL system Python, repository root | `python3 -B -m unittest discover -s tests/host_pipeline -p test_*.py -q` | 99 passed |
+| V8 JavaScript runtime | Parse `app/static/imported-alerts.js`; evaluate `tests/imported_ui_state_harness.js` and call `runBlueGuardUITests(source)` | Passed normal/fixture mode, marker HTTP 500 and malformed responses, timeout, failure-after-success and recovery, stale completion, empty/unconfigured states, filtering, pagination and read-only detail selection against the shipped script |
+| PowerShell XML parser | Parse `blueguard-icons.svg`, `blueguard-mark.svg`, `blueguard-wave.svg` | All three parsed |
+
+The JavaScript harness uses a deterministic simulated DOM and fetch model; it
+does not validate CSS layout or a real browser engine. Browser inventory had
+no available surfaces in this session. The [manual browser checklist](../applications/blueguard-api/README.md#manual-browser-acceptance)
+remains the owner acceptance path for visual density, responsive drawer and
+interactive behavior. These results are local source checks, not CI or
+deployment assurance.
+
+## F-02 local UI candidate (3 December 2026)
+
+Pre-edit HEAD: `947482c938ccd73e9ec2aec4c658af40474367f8` on
+`feat/m4-wazuh-alert-contract`. Before editing, the index manifest check
+passed **182/182** canonical Git checksums. The approved visual reference in
+untracked `review/BlueGuard-F02-UI-Reference.webp` matched the owner-supplied
+SHA-256 `75bfc8f180d9a5019117ee6c7991e8ba652bcc1cbee1d495dbc36e1e20e25f7b`.
+The source manifest describes the unchanged index, not the uncommitted F-02
+work. The owner authorized pinned development dependency installation only
+into `applications/blueguard-api/.venv`; no dependency manifests changed.
+
+| Environment | Command | Result |
+| --- | --- | --- |
+| WSL Python 3.12.3, app-local `.venv` | `.venv/bin/python -m pip check` | No broken requirements |
+| WSL Python 3.12.3, app-local `.venv`, `applications/blueguard-api/` | `.venv/bin/python -B -m pytest -q` | 143 passed, 87 subtests, one existing Starlette/TestClient deprecation warning; includes F-02 route and isolated offline-preview integration tests |
+| WSL system Python, repository root | `python3 -B -m unittest discover -s tests/host_pipeline -p test_*.py -q` | 99 passed |
+
+The F-02 checks exercise the default unconfigured response and security
+headers, plus the isolated preview's source state, list, detail, severity
+filter, opaque-token pagination and remote-client rejection. A loopback-only
+`uvicorn app.offline_preview:app` process started successfully and shut down
+cleanly. Browser inventory returned no browser surfaces, and the Windows
+computer-use helper could not connect; JavaScript interaction, responsive
+rendering and screenshot capture were therefore unavailable. These checks do
+not prove visual quality, live Wazuh acquisition or deployment.
+
 ## WP-2A scoped acceptance and local consolidation (3 December 2026)
 
 At baseline `57ac755de6d10583f590c259c4792380962b74e8`, local SHA-256
