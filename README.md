@@ -1,5 +1,10 @@
 # BlueGuard — AWS Network Security Monitoring Lab
 
+The offline [NTC-01 native endpoint proof of concept](blue-team/native-endpoint/README.md)
+provides read-only Linux interface counter evidence for future M7 Assurance
+Evolution. It has no installation, transport or integration with existing
+Zeek, Wazuh, API or dashboard paths.
+
 BlueGuard is an experimental network-telemetry platform built on **Amazon EC2, k3s Kubernetes and Zeek**. It demonstrates packet mirroring, secure incremental ingestion of Zeek connection records, telemetry-quality assessment and HTTP-based visualization in a containerized dashboard.
 
 **Scope:** controlled cybersecurity laboratory. The recorded evidence does **not** establish a production SIEM, intrusion-detection engine, managed SOC service or customer-ready application.

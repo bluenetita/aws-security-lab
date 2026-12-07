@@ -1,5 +1,13 @@
 # System architecture
 
+**NTC-01 offline candidate (7 December 2026):**
+`blue-team/native-endpoint/ntc-01.sh` reads selected Linux sysfs interface
+counters and procfs boot identity into local, versioned JSON. It is not part
+of the deployed lab topology, Zeek capture path, host ingestion pipeline or
+FastAPI Pod. There is no transport, backend ingestion, Wazuh connection or
+Assurance policy integration. The [M7 decision](decisions.md) records its
+separate endpoint trust boundary and observation semantics.
+
 **F-02 reviewed local UI (4 December 2026):** The static FastAPI page offers
 an imported-alert workspace over the existing M4 read-only source-state, list
 and detail routes. The normal dependency provider remains unconfigured. A

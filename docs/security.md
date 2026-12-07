@@ -1,5 +1,14 @@
 # Security controls and residual risk
 
+**NTC-01 offline candidate (7 December 2026):** The endpoint script reads
+selected sysfs/procfs paths as an ordinary user and emits local JSON. It
+does not use root, capture payloads, alter network or host controls, open a
+network transport, or touch the existing SSH receiver and API. Its supplied
+endpoint label and per-boot UUID may still identify a host or session; a
+future importer needs authorization, retention and provenance controls. A
+compromised endpoint can fabricate these observations. No compatibility or
+customer deployment approval follows from synthetic tests.
+
 **F-02 reviewed local implementation (4 December 2026):** The imported-alert workspace uses
 same-origin, read-only M4 requests, safe DOM text assignment, bounded response
 and request duration, and stale-response guards. It adds no public route or

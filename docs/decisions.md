@@ -1,5 +1,56 @@
 # Architecture decisions
 
+## NTC-01 native endpoint observation decision (7 December 2026)
+
+**Status:** offline M7 Assurance Evolution proof of concept for independent
+review; no endpoint admission or M7 gate closure. M5.1–M5.3 and N-08 remain
+mandatory in their existing order.
+
+NTC-01 uses a one-shot POSIX Shell reader of Linux sysfs interface statistics,
+`operstate`, `ifindex` and `iflink`, plus a per-boot UUID from procfs. An
+operator supplies an opaque endpoint label and explicit interface selection.
+It reads only, requires no ordinary root privilege or added language runtime,
+and produces bounded local JSON without transport. This is a separate endpoint
+trust boundary from the Zeek sensor, host ingestion pipeline and FastAPI
+backend. The endpoint can report its own counters but cannot attest that they
+are untampered or that mirrored packets reached Zeek. Boot UUID and labels
+are sensitive metadata; no stable machine ID or MAC is collected. Sharing
+samples requires later access, retention and authorization design.
+
+Alternatives considered: reuse of existing monitoring infrastructure may
+avoid endpoint work but lacks independently controlled interface evidence and
+has deployment-specific semantics; procfs `/proc/net/dev` is compact but has
+less explicit per-field and interface identity handling; sysfs provides
+individual named counters with simple read-only access but no atomic snapshot;
+rtnetlink offers structured kernel reports and possible bulk retrieval but
+requires a more complex parser/socket client; a standalone compiled collector
+could support robust netlink parsing but introduces build, architecture and
+distribution management. POSIX Shell is feasible for this narrow bounded
+sysfs sample when counters remain decimal strings and input is constrained;
+its many sequential reads and limited identity assurance make it unsuitable
+as a capture-completeness oracle. Revisit compiled or netlink approaches if
+field trials expose unacceptable overhead, race ambiguity or portability
+issues. No outside code or assets were used.
+
+**Semantics:** RX/TX packets, bytes, drops and errors are kernel interface
+counters at that observation point. Drivers, virtual interfaces, resets,
+wraps, offload and topology can affect meaning. A counter is not proof of
+physical wire transmission. `ifindex`/`iflink` before and after sampling
+identify detected changes but cannot rule out an ABA recreation. Read values
+are not an atomic snapshot. Endpoint counters and Zeek `missed_bytes` are
+different observation points and units; directly comparing them or inferring
+packet capture completeness is invalid. No packet loss or coverage percentage
+is calculated.
+
+Future Telemetry Assurance must keep **Source Health** (whether a source
+reports independently), **Capture Fidelity** (what observation was actually
+captured), **Ingestion Integrity** (whether transfer and persistence preserved
+records), **Data Freshness** (age of observation/publication), and **Coverage
+Assurance** (bounded claim over an explicit expected population and window)
+separate. NTC-01 supplies only qualified endpoint interface evidence. It
+establishes none of the other four claims or a coverage denominator. M5 and
+M6 acceptance remain prerequisites for integrated M7 claims.
+
 | Decision | Rationale | Consequence / limit |
 |---|---|---|
 | k3s on EC2 | Study and operate Kubernetes components directly in a bounded lab | Kubernetes control plane remains self-managed |

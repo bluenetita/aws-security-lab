@@ -1,5 +1,11 @@
 # Source inventory and reproducibility
 
+NTC-01 adds a local POSIX Shell source and synthetic tests under
+`blue-team/native-endpoint/` and `tests/native_endpoint/`. Its executable
+utility availability and behavior on Ubuntu Server, RHEL and Rocky Linux
+have not been verified. This is an offline source candidate, not an installed
+endpoint component or reproducible customer package.
+
 ## Consolidated baseline - 25 November 2026
 
 The previous repository contained the v0.4.2-lab application baseline.

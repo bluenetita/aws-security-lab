@@ -1,5 +1,64 @@
 # BlueGuard project state
 
+NTC-01 final consolidation evidence: 7 December 2026, prepared from
+pre-consolidation HEAD `e036fd6e4036250186b7add08958a5c141443905` on
+`feat/m4-wazuh-alert-contract`. Fresh local inspection verified the reviewed
+archive `review/BlueGuard-NTC01-remediation-20261207-e036fd6.zip` at SHA-256
+`4af404551195f861f681a5540e25aabfc774a5399176ff001ab678b6502ea28b`
+and all 15 manifest entries against the current candidate before this
+evidence update. Only the reviewed NTC-01 files were changed; untracked
+`review/` and `experiments/` artifacts were preserved. The owner reports a
+final independent offline review on Debian 13: 17/17 tests under UID 65534,
+169 additional checks, normal samples on dash, Bash POSIX mode and BusyBox
+ash, and F01–F04 all remediated within the reviewed scope. This is
+owner-supplied review evidence, separate from fresh local verification.
+
+Fresh WSL offline validation on this candidate passed NTC-01 17/17 under
+UID 1000, `sh -n`, the unchanged host pipeline 99/99, and the unchanged
+application suite 143 tests plus 87 subtests (one existing
+Starlette/TestClient deprecation warning). `git diff --check` passed. The
+existing BlueGuard CI workflow checks the index manifest and runs host and
+application regressions, image builds and the Kustomize overlay; it does not
+run `tests/native_endpoint`, so a successful CI result cannot establish
+NTC-specific behavior. NTC-01 remains an offline M7 proof of concept without
+endpoint installation, transport, backend integration or deployment. M5
+gates and Telemetry Quality Gate v1 are unchanged. Distribution support,
+resource impact, capture coverage and network system calls remain unverified.
+
+NTC-01 independent-review remediation candidate: 7 December 2026. The owner
+reports that the original 15-entry archive at SHA-256
+`652ecdcaa033c90175fb1f5c973775c705584c09b658370a911594e7339fab8e`
+passed independent integrity verification and that the original 9/9 tests
+passed on Debian 13 dash, including UID 65534, with normal samples also on
+Bash POSIX mode and BusyBox ash. The reviewer reproduced F01–F04: incomplete
+newline validation, `od` repeated-block suppression corrupting endpoint
+identity, masked partial read failures, and FIFO blocking. The local
+remediation changes only the NTC-01 collector, its tests and documentation.
+The replacement uses complete-byte validation, `od -v`, direct read-status
+handling, regular-file preflight, and explicit `missing`/`invalid`/`failed`
+observation states. It retains bounded local output and no transport. Fresh
+test results and residual limits are in `docs/verification.md` and
+`docs/limitations.md`. At that checkpoint it was an unstaged candidate
+pending independent review; M5/M7 closure and deployment were not established.
+
+NTC-01 offline candidate checkpoint: 7 December 2026. Pre-edit HEAD
+`e036fd6e4036250186b7add08958a5c141443905` on
+`feat/m4-wazuh-alert-contract` matched the owner-specified baseline. The
+tracked working tree and index were clean; existing untracked `review/` and
+`experiments/` were preserved. The owner reported GitHub Actions run
+47329793293 successful for the F-02 baseline; it was not independently
+queried and does not validate NTC-01. The isolated native endpoint collector
+reads selected sysfs interface statistics and procfs boot identity as a
+bounded, local JSON observation. It has no transport, backend or Wazuh
+integration, installation or deployment. The central Python backend, F-02,
+WP-2A, M4 API and Telemetry Quality Gate v1 contracts remain unchanged.
+NTC-01 belongs to future M7 Assurance Evolution and does not waive or reorder
+M5 gates. Synthetic WSL test results and residual limits are recorded in
+`docs/verification.md` and `docs/limitations.md`. Ubuntu Server, RHEL and
+Rocky Linux compatibility remains a target, not a verified claim. The
+candidate awaits independent maintainer and focused security review; no
+staging, commit, push, merge, CI or live operation is part of this checkpoint.
+
 F-02 consolidation checkpoint: 4 December 2026. At pre-consolidation HEAD
 `947482c938ccd73e9ec2aec4c658af40474367f8` on
 `feat/m4-wazuh-alert-contract`, the 17 intended F-02 implementation, test and

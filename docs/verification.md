@@ -1,5 +1,91 @@
 # Verification matrix and read-only checks
 
+## NTC-01 final consolidation evidence (7 December 2026)
+
+Before evidence-only documentation edits, fresh local SHA-256 inspection
+matched `review/BlueGuard-NTC01-remediation-20261207-e036fd6.zip` to
+`4af404551195f861f681a5540e25aabfc774a5399176ff001ab678b6502ea28b`.
+All 15 internal manifest entries matched both ZIP contents and working-tree
+files. No unrelated implementation change was found. The owner reports that
+the final independent offline review passed 17/17 tests on Debian 13 under
+UID 65534 and 169 additional checks. Reported checks include normal samples
+on dash, Bash POSIX mode and BusyBox ash; round trips for all 95 printable
+ASCII characters in repeated 64-byte endpoint labels; exact uint64 values;
+partial read failure, FIFO rejection, four-interface output bounds and
+read-only fixtures. The reviewer found NTC01-F01, F02, F03 and F04 remediated
+within the offline scope, with no further blocking finding. These are
+owner-reported independent results, not fresh local runs.
+
+Fresh local WSL checks on the same implementation candidate:
+
+| Check | Result |
+| --- | --- |
+| `python3 -B -m unittest discover -s tests/native_endpoint -p 'test_*.py' -v` | 17/17 passed under UID 1000, including dash and Bash POSIX normal samples, JSON, bounds, read-only and failure regressions |
+| `sh -n blue-team/native-endpoint/ntc-01.sh` | Passed |
+| `python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -q` | 99/99 passed |
+| App-local `.venv/bin/python -B -m pytest -q` | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| `git diff --check` | Passed |
+
+The current `.github/workflows/blueguard-ci.yml` has no NTC-01 test step.
+It runs the source-manifest check, host pipeline suite, QA/application image
+builds, isolated application regression and Kustomize lab overlay checks.
+The `MANIFEST.sha256` path triggers CI on this feature branch; any resulting
+run validates those configured steps, not the NTC-01 suite. No live endpoint,
+customer host, AWS, Wazuh, systemd activation or deployment was used. There
+was no local network system-call trace or Ubuntu/RHEL/Rocky compatibility or
+resource-impact validation.
+
+## NTC-01 independent-review remediation (7 December 2026)
+
+The owner reports that an independent reviewer verified the original
+15-entry review archive at SHA-256
+`652ecdcaa033c90175fb1f5c973775c705584c09b658370a911594e7339fab8e`,
+ran the original 9/9 suite on Debian 13 dash (also as UID 65534), and
+reproduced F01–F04. Normal samples also succeeded on Bash POSIX mode and
+BusyBox ash in that reviewer environment. These are reviewer-reported
+results, distinct from local remediation checks.
+
+Fresh WSL Python 3.12.3 `python3 -B -m unittest discover -s
+tests/native_endpoint -p 'test_*.py' -v` passed **17/17** under unprivileged
+UID 1000. It includes the original scenarios and regression cases for extra
+LF in counters, ifindex and boot UUID; trailing LF in endpoint and interface
+arguments; 64 repeated `A` bytes, all 64 printable ASCII characters from
+space through underscore, quotes and backslashes; serializer utility failure
+and malformed output; a read that emits valid-prefix bytes then fails, a
+read that fails without output, an unreadable regular file, a FIFO rejected
+without opening, and a valid symlinked interface directory. The harness
+parses every resulting success, partial or error stdout as JSON and enforces
+a five-second subprocess-group deadline with cleanup. It also checks boot
+change, reversed wall-clock order, exact uint64, bounds, read-only fixture
+content and `sh -n`. Normal samples passed under local dash and Bash POSIX
+mode within the same suite.
+
+WSL has GNU `timeout` available, but the collector does not depend on it;
+the test harness uses its own deadline. BusyBox and `strace` are absent in
+this local environment. The static network-command check is not a network
+system-call trace. There was no package installation, distribution-specific
+Ubuntu/RHEL/Rocky test, resource-impact measurement, live endpoint, AWS,
+Wazuh, CI or deployment. `MANIFEST.sha256` remains the committed index
+baseline because no staging was authorized.
+
+## NTC-01 offline candidate (7 December 2026)
+
+At pre-edit HEAD `e036fd6e4036250186b7add08958a5c141443905` on
+`feat/m4-wazuh-alert-contract`, local Git inspection found a clean tracked
+tree and index, with existing untracked `review/` and `experiments/` retained.
+The owner reported baseline GitHub Actions run 47329793293 as successful;
+it was not queried for this offline task and does not validate NTC-01.
+
+The WSL Python 3.12.3 synthetic suite at `tests/native_endpoint/` passed
+9/9 after fixing initial multiline-label acceptance. It checks `sh -n`,
+read-only fixture content, bounded output, absent network command primitives,
+large exact values, invalid/missing values, disappearance and simulated
+recreation, escaping and explicit failure. This does not substitute for
+distribution tests, a system-call network trace, resource measurement or
+independent security review. No package install, live endpoint, AWS, Wazuh,
+CI, image build or deployment was used. The indexed source manifest remains
+the committed baseline and was not regenerated without staging authority.
+
 ## F-02 consolidation validation (4 December 2026)
 
 At HEAD `947482c938ccd73e9ec2aec4c658af40474367f8`, the reviewed F-02

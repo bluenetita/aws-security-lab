@@ -1,5 +1,25 @@
 # Known limitations and work remaining
 
+**NTC-01 offline candidate (7 December 2026):** Linux sysfs counters are
+sequential, non-atomic observations with driver and virtual-interface
+semantics; a stable pre/post index pair cannot exclude undetected ABA
+recreation. There is no counter-delta continuity, physical-wire proof,
+packet-loss estimate, capture-completeness or coverage percentage. The
+collector has no ingestion, authentication, deployment or installation.
+Utility availability, unprivileged access and impact on Ubuntu Server, RHEL
+and Rocky Linux remain unverified experimentally. Endpoint evidence can be
+spoofed on a compromised host. See the [schema](../blue-team/native-endpoint/schema-v1.md).
+
+The NTC-01 remediation bounds reads to 65 bytes and rejects non-regular
+attributes, including a FIFO fixture, before opening them. A file-type
+check cannot eliminate symlink races or uninterruptible kernel I/O stalls;
+no absolute wall-clock execution deadline is claimed. The five-second test
+deadline is a harness control, not a collector runtime guarantee. Timestamp
+order can reverse after a clock adjustment, with no duration inferred.
+The test environment has no BusyBox or `strace`; shell portability outside
+the tested dash and Bash POSIX mode and network system calls remain
+unverified. Distribution support and resource impact remain open.
+
 **F-02 reviewed implementation (4 December 2026):** The previously documented
 absence of an imported-alert UI applies to the committed M4 baseline. This
 source change provides the read-only UI and an isolated offline

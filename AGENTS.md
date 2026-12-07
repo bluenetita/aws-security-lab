@@ -27,6 +27,14 @@ The API and UI share one container and Pod. Zeek, the collector, receiver, and p
 - Preserve line-ending rules in `.gitattributes`: LF for shell scripts, service files, and YAML; CRLF for PowerShell files. Avoid unrelated formatting churn.
 - Treat the control-plane overlay as a specific laboratory configuration. Do not apply the historical v0.2.0 manifest or the Kustomize base by itself.
 
+## Native Endpoint Telemetry requirements
+
+- Target Ubuntu Server, Red Hat Enterprise Linux and Rocky Linux; validate each experimentally before claiming support.
+- Prefer POSIX Shell, systemd and native Linux kernel interfaces. Ordinary endpoint collection must need no Python, pip, Node.js, Java or additional language runtime. Zero additional collection dependencies is the initial target. At most two explicitly approved standard OS packages may be introduced later, after assessing transitive dependencies. Do not automatically upgrade system packages.
+- Do not require root for ordinary collection or capture packet payloads. NTC-01 must not use kernel modules, eBPF or packet capture dependencies or change firewall, routing, interfaces, SELinux or AppArmor.
+- Preserve least privilege, failure isolation and bounded resource use. Keep the existing centralized Python backend unchanged.
+- SOCFortress CoPilot (https://github.com/socfortress/CoPilot) is an external functional, architectural and UX benchmark only. Preserve BlueGuard's original visual identity and independent implementation. Do not download, incorporate or copy external source, assets or components without separate authorization and license review.
+
 ## Standard workflow
 
 1. **Inspect:** Read `docs/PROJECT_STATE.md`, relevant source and documentation, and the working-tree status before acting.
