@@ -1,5 +1,116 @@
 # BlueGuard project state
 
+NTC-CI-01 final offline consolidation, 7 December 2026: before this
+documentation closeout, local inspection confirmed HEAD
+`809a5e4d07898ad2d9ed52d263c8f2ad0e59e6aa` on
+`feat/m4-wazuh-alert-contract`, an empty index, and only the three intended
+NTC-CI-01 files changed. The approved remediation archive at
+`review/BlueGuard-NTC-CI-01-remediation-20261207-809a5e4.zip` matched
+SHA-256 `559e6de2b5a360bffd43648f29f376b35a3171acecbfa5694a0f57c536153102`.
+Its CRC, five manifest hashes, three reviewed repository files and complete
+patch matched the working tree before this evidence-only documentation
+update. Existing untracked `review/` and `experiments/` were preserved.
+
+The owner reports an independent **GO for offline consolidation**. The
+reviewer verified archive integrity, all five manifest entries, normalized
+Git blob identities, workflow structure, preserved documentation, YAML and
+Bash syntax. On Debian 13.3/Python 3.13.5 under UID 65534, the exact step
+passed 30/30 native tests without skips (17 NTC-01, 13 NTC-02). Seventeen
+additional synthetic workflow scenarios had the expected exit codes, and
+a separate simulated UID 0 run was rejected. The combined suite was
+reconstructed from previously approved NTC archives whose manifests were
+reverified. NTC-CI01-F01 and NTC-CI01-O01 are resolved within that reviewed
+offline scope, with no additional blocking finding. These are owner-supplied
+independent results, distinct from fresh local validation and remote CI.
+
+Fresh WSL Python 3.12.3 validation on the full checkout under UID 1000
+passed 30/30 native endpoint tests, 99/99 host pipeline tests and 143
+application tests plus 87 subtests (one existing Starlette/TestClient
+deprecation warning). The exact extracted workflow step passed all 30
+without skips. Local YAML parsing, Bash syntax, trigger-path checks and
+`git diff --check` passed. No dependencies were installed. Remote GitHub
+Actions validation for the forthcoming consolidation commit must be checked
+separately; the earlier reported run does not cover this change.
+
+The CI gate uses synthetic fixtures and does not establish Ubuntu, RHEL or
+Rocky Linux enterprise endpoint compatibility, operational impact, absolute
+interface or network namespace identity, counter continuity, complete
+capture, packet-loss bounds or production readiness. F-02, WP-2A, M4 and
+Telemetry Quality Gate v1 are unchanged; M5 and integrated M7 gates remain
+open. No NTC-03, live endpoint, AWS, Wazuh or deployment work was performed.
+
+NTC-CI-01 independent-review remediation candidate, 7 December 2026:
+HEAD remains `809a5e4d07898ad2d9ed52d263c8f2ad0e59e6aa` on
+`feat/m4-wazuh-alert-contract`; the reviewed initial archive matched the
+owner-specified SHA-256
+`5851f7df5af479e99a4134f5d3db1929f9af9b379ee6512674c3b24689ae45ae`.
+The owner reports independent archive and five-entry manifest integrity,
+patch consistency, YAML/Bash checks, and 30/30 NTC tests without skips on
+Debian 13/Python 3.13.5/UID 1000. That combined review suite was
+reconstructed from previously approved NTC-01/NTC-02 archives, not this
+full checkout. Independent finding NTC-CI01-F01 reproduced successful CI
+exit despite skipped or expected-failure tests. Observation NTC-CI01-O01
+identified missing native endpoint path triggers.
+
+The local remediation retains the existing job and five-minute step but
+uses standard-library unittest discovery and `TestResult` checks. It
+requires tests in both NTC modules, nonzero execution, no failures, errors,
+skips, expected failures or unexpected successes, and an unprivileged UID.
+Verbose diagnostics remain. The only trigger additions, in both push and
+pull_request filters, are `blue-team/native-endpoint/**` and
+`tests/native_endpoint/**`. No separate runner script or dependency was
+introduced.
+
+Fresh local WSL Python 3.12.3 validation under UID 1000 passed 30/30 native
+endpoint tests (17 NTC-01, 13 NTC-02), 99/99 host pipeline tests, and 143
+application tests plus 87 subtests (one existing Starlette/TestClient
+deprecation warning). The actual workflow step passed all 30 without skips.
+Existing PyYAML parsed the workflow; `bash -n` and trigger-path checks
+passed. Of 12 temporary synthetic suite scenarios, only full success
+returned zero; failures, import errors, empty/missing discovery, skipped
+tests, expected failures and unexpected successes returned nonzero. A
+separate temporary `sitecustomize` shim simulated UID 0 and confirmed the
+unprivileged guard returned nonzero; no privileged test execution occurred.
+`git diff --check` passed. These are local offline checks, and remote CI
+validation is still pending after independent review and separately
+authorized consolidation.
+
+CI fixtures do not establish Ubuntu, RHEL or Rocky Linux enterprise
+compatibility, operational impact, capture coverage or production readiness.
+F-02, WP-2A, M4 and Telemetry Quality Gate v1 are unchanged; M5 and
+integrated M7 gates remain open. No AWS, Wazuh, customer endpoint,
+deployment or NTC-03 work was performed.
+
+NTC-CI-01 offline review candidate, 7 December 2026: pre-edit HEAD
+`809a5e4d07898ad2d9ed52d263c8f2ad0e59e6aa` on
+`feat/m4-wazuh-alert-contract` matched the requested baseline. The tracked
+tree and index were clean; existing untracked `review/` and `experiments/`
+were preserved. The owner reports successful GitHub Actions run
+`47873423494` for that baseline; it was not queried here. Before this edit,
+CI did not execute NTC-01 or NTC-02 tests. The candidate adds a bounded
+`Native Endpoint Regression Tests` step to the existing Ubuntu 24.04 job,
+using the runner's Python and synthetic fixtures. It requires a nonzero
+test count and discovery output from both modules, and lets test failures
+fail the job. Triggers, permissions, dependencies and other checks are
+unchanged.
+
+Fresh local WSL Python 3.12.3 checks passed 30/30 native endpoint tests
+(17 NTC-01 and 13 NTC-02), 99/99 host pipeline tests, and 143 application
+tests plus 87 subtests (one existing Starlette/TestClient deprecation
+warning). PyYAML 6.0.1 parsed the workflow and `bash -n` accepted the new
+step. Executing that step locally passed the 30-test suite; temporary
+synthetic fixtures confirmed that a failing test, empty discovery and
+missing NTC-02 module each produce a nonzero step exit. `git diff --check`
+passed. This is local offline validation of an unstaged candidate, not a
+remote CI result. A new pushed commit and successful run are pending after
+independent review and separately authorized consolidation.
+
+CI fixture coverage does not establish Ubuntu, RHEL or Rocky Linux endpoint
+compatibility, operational impact, capture coverage, or production
+readiness. F-02, WP-2A, M4 and Telemetry Quality Gate v1 are unchanged;
+M5 and integrated M7 gates remain open. No live endpoint collection,
+AWS/Wazuh access, deployment or NTC-03 work was performed.
+
 NTC-02 final offline consolidation, 7 December 2026: before documentation
 closeout, local inspection confirmed HEAD
 `0b57d28054501fdb79367ca6b2e07431fe5b87df` on

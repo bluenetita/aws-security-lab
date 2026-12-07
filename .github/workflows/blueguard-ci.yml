@@ -8,6 +8,8 @@ on:
       - 'blue-team/zeek/libexec/**'
       - 'infrastructure/blueguard-pipeline/**'
       - 'tests/host_pipeline/**'
+      - 'blue-team/native-endpoint/**'
+      - 'tests/native_endpoint/**'
       - '.github/workflows/blueguard-ci.yml'
       - 'scripts/source_manifest.py'
       - 'MANIFEST.sha256'
@@ -18,6 +20,8 @@ on:
       - 'blue-team/zeek/libexec/**'
       - 'infrastructure/blueguard-pipeline/**'
       - 'tests/host_pipeline/**'
+      - 'blue-team/native-endpoint/**'
+      - 'tests/native_endpoint/**'
       - '.github/workflows/blueguard-ci.yml'
       - 'scripts/source_manifest.py'
       - 'MANIFEST.sha256'
@@ -52,6 +56,37 @@ jobs:
           python3 --version
           python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -v 2>&1 | tee "$RUNNER_TEMP/blueguard-host-tests.log"
           grep -Eq '^Ran [1-9][0-9]* tests? in ' "$RUNNER_TEMP/blueguard-host-tests.log"
+
+      - name: Native Endpoint Regression Tests
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import os
+          import unittest
+
+          if os.geteuid() == 0:
+              raise SystemExit("Native endpoint tests require an unprivileged runner")
+
+          suite = unittest.defaultTestLoader.discover(
+              "tests/native_endpoint", pattern="test_*.py")
+
+          def cases(group):
+              for item in group:
+                  if isinstance(item, unittest.TestSuite):
+                      yield from cases(item)
+                  else:
+                      yield item
+
+          modules = {case.__class__.__module__ for case in cases(suite)}
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not {"test_ntc01", "test_ntc02"} <= modules:
+              raise SystemExit("NTC-01 and NTC-02 test modules are required")
+          if (not result.testsRun or result.failures or result.errors or
+                  result.skipped or result.expectedFailures or result.unexpectedSuccesses):
+              raise SystemExit("Native endpoint regression gate failed")
+          PY
 
       - name: Check runner tools
         shell: bash

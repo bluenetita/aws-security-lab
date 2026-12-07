@@ -1,5 +1,120 @@
 # Verification matrix and read-only checks
 
+## NTC-CI-01 final offline consolidation (7 December 2026)
+
+The approved remediation archive
+`review/BlueGuard-NTC-CI-01-remediation-20261207-809a5e4.zip` matched SHA-256
+`559e6de2b5a360bffd43648f29f376b35a3171acecbfa5694a0f57c536153102`.
+Fresh local inspection before this documentation update verified ZIP CRC,
+all five internal SHA-256 entries, the three reviewed working-tree files
+and the complete patch. The index was empty and no unrelated tracked files
+were changed.
+
+The owner reports independent **GO for offline consolidation** after
+verifying the ZIP and five manifest entries, normalized Git blob identities,
+workflow structure, preserved documentation, YAML and Bash syntax. The
+reviewer ran the exact step on Debian 13.3/Python 3.13.5 under UID 65534:
+30/30 tests passed without skips (17 NTC-01, 13 NTC-02). Seventeen
+additional synthetic workflow scenarios produced expected exit codes;
+simulated UID 0 was separately rejected. The combined suite came from
+previously approved NTC archives with reverified manifests. NTC-CI01-F01
+and NTC-CI01-O01 are resolved within the reviewed offline scope. These are
+owner-supplied independent results, not fresh local or remote CI results.
+
+| Fresh local WSL Python 3.12.3 check | Result |
+| --- | --- |
+| Full native endpoint discovery, UID 1000 | 30/30 passed (17 NTC-01, 13 NTC-02), no skips |
+| Exact extracted workflow step, UID 1000 | Exit 0; 30/30 passed without skips |
+| Full host pipeline discovery | 99/99 passed |
+| App-local `.venv/bin/python -B -m pytest -q -p no:cacheprovider tests` | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| Existing PyYAML parse, `bash -n`, both trigger path lists | Passed |
+| `git diff --check` | Passed |
+
+These local checks ran on the full checkout and used no new dependencies.
+Remote GitHub Actions validation for the consolidation commit is a separate
+post-push check. Synthetic CI fixture testing does not verify Ubuntu, RHEL
+or Rocky Linux enterprise compatibility, operational impact, absolute
+interface or network namespace identity, counter continuity, complete
+capture, packet-loss bounds or production readiness. M5 and integrated M7
+gates remain open.
+
+## NTC-CI-01 independent-review remediation (7 December 2026)
+
+The owner reports that the first review archive at SHA-256
+`5851f7df5af479e99a4134f5d3db1929f9af9b379ee6512674c3b24689ae45ae`
+passed integrity, five manifest-entry, patch, YAML and Bash checks.
+Independent Debian 13/Python 3.13.5/UID 1000 testing passed 30/30 NTC
+tests without skips; that suite was reconstructed from approved NTC
+archives. The reviewer reproduced NTC-CI01-F01: output greps allowed skipped
+tests and expected failures to exit zero. NTC-CI01-O01 identified the two
+missing native endpoint trigger paths. Those are owner-supplied review
+findings, separate from the local checks below.
+
+The remediated step still runs on the existing `ubuntu-24.04` job with a
+five-minute timeout. Standard-library `unittest` discovers the complete
+`test_*.py` suite and prints verbose results. The gate checks discovered
+tests in both required modules and rejects zero tests, failures, errors,
+skips, expected failures, unexpected successes and UID 0. No fixed total
+test count or separate runner script is needed. The existing push and
+pull_request path lists each add only `blue-team/native-endpoint/**` and
+`tests/native_endpoint/**`.
+
+| Fresh local WSL Python 3.12.3 check | Result |
+| --- | --- |
+| Full native endpoint discovery, UID 1000 | 30/30 passed: 17 NTC-01, 13 NTC-02, no skips |
+| Actual extracted workflow step on the full checkout | Exit 0, 30 tests, both modules, no skips |
+| Full host pipeline discovery | 99/99 passed |
+| App-local `.venv/bin/python -B -m pytest -q -p no:cacheprovider tests` | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| Existing PyYAML parse, `bash -n`, both trigger path lists | Passed |
+| Temporary synthetic suite: both modules pass | Exit 0 |
+| Temporary synthetic suites: failure, import error, empty discovery, missing NTC-01, missing NTC-02 | Each exited nonzero |
+| Temporary synthetic suites: all skipped, NTC-01 fully skipped, NTC-02 fully skipped, one individual skip | Each exited nonzero |
+| Temporary synthetic suites: expected failure, unexpected success | Each exited nonzero |
+| Temporary `sitecustomize` shim reporting UID 0 | Guard exited nonzero; this simulated root, without privileged execution |
+| `git diff --check` | Passed |
+
+The 12 synthetic suite scenarios and UID shim used temporary directories
+outside tracked source. They validate the workflow gate's local exit
+behavior, not GitHub-hosted execution. A new pushed commit and successful
+remote CI run remain pending after independent review and authorization.
+Fixture testing cannot establish Ubuntu, RHEL or Rocky Linux enterprise
+compatibility, operational impact, capture coverage or production
+readiness. M5 and integrated M7 gates remain open.
+
+## NTC-CI-01 offline CI coverage candidate (7 December 2026)
+
+At pre-edit HEAD `809a5e4d07898ad2d9ed52d263c8f2ad0e59e6aa`, the
+owner reported GitHub Actions run `47873423494` successful. That run was
+not queried here and predates this candidate. The existing workflow ran
+host and application regressions but omitted `tests/native_endpoint`.
+The new named step runs on the existing `ubuntu-24.04` job, with a five-minute
+timeout and the runner's existing Python, from the repository root:
+
+```bash
+python3 -B -m unittest discover -s tests/native_endpoint -p 'test_*.py' -v
+```
+
+The step uses `set -euo pipefail`, captures output with `tee`, requires a
+nonzero `Ran ... tests` line and requires verbose test lines from both
+`test_ntc01` and `test_ntc02`. It introduces no package installation,
+privilege elevation, new runner, credential or external service.
+
+| Fresh local check | Result |
+| --- | --- |
+| WSL Python 3.12.3, full native endpoint discovery | 30/30 passed: 17 NTC-01 and 13 NTC-02; both modules appeared in verbose output |
+| WSL Python 3.12.3, full host pipeline discovery | 99/99 passed |
+| App-local WSL `.venv/bin/python -B -m pytest -q -p no:cacheprovider tests` | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| Existing PyYAML 6.0.1 parse and `bash -n` on the new step | Passed |
+| New step run locally against the real suite | Passed, 30 tests and both module checks |
+| New step with temporary synthetic fixtures outside tracked source | Failing test, zero tests and missing NTC-02 each returned nonzero |
+| `git diff --check` | Passed |
+
+These are local offline checks of an unstaged review candidate. Remote CI
+validation requires a later authorized commit, push and successful run.
+Synthetic CI fixtures do not establish Ubuntu, RHEL or Rocky Linux
+enterprise endpoint compatibility, operational impact, capture coverage
+or production readiness. M5 and integrated M7 gates remain open.
+
 ## NTC-02 final independent review and consolidation (7 December 2026)
 
 The owner reports a GO for offline consolidation of the approved remediation
