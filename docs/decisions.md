@@ -1,5 +1,38 @@
 # Architecture decisions
 
+## NTC-02 offline counter comparison decision (7 December 2026)
+
+**Status:** owner-approved for offline M7 source consolidation after
+independent review on 7 December 2026. The existing NTC-01/v1 endpoint
+schema and collector are unchanged. The pure evaluator lives in the central
+Python source tree without an API route or deployment integration.
+
+The choice is to compare each named counter independently only after checking
+sample identity, collection windows, and observed interface identity. Positive
+and zero differences are exact decimal strings qualified by those checks;
+decreases and unavailable counters have explicit reason codes. Observed
+index equality is never upgraded to proven interface or counter continuity.
+Wall-clock timestamps cannot support average rates. A fixed one-hour gap and
+collection-window bound rejects long intervals without extrapolation.
+
+Alternatives considered: adding an endpoint monotonic timestamp or durable
+interface incarnation evidence would require a separately reviewed NTC-01
+schema change; inferring wrap/reset from uint64 values would conflate
+different causes; computing rates from the existing wall clock would imply
+elapsed-time assurance the sample lacks. The chosen offline comparison is
+limited but keeps endpoint collection dependency-free and preserves the F-02,
+WP-2A, M4 and Telemetry Quality Gate v1 contracts. The
+[evaluation contract](../blue-team/native-endpoint/ntc-02-contract.md)
+defines the output, reason codes and unresolved namespace, clock and ABA
+ambiguities. The offline review does not close M5 or the integrated M7 gate.
+
+Independent review of the initial candidate reported NTC02-F01 (aggregate
+`qualified` despite zero usable deltas) and NTC02-F02 (duplicate stable
+`ifindex` across names). The remediation separates sample-pair eligibility
+from aggregate delta availability and marks only collision-affected
+interfaces ambiguous. It does not impose unique `iflink` values or claim
+that non-atomic sampling proves interface continuity.
+
 ## NTC-01 native endpoint observation decision (7 December 2026)
 
 **Status:** offline M7 Assurance Evolution proof of concept for independent

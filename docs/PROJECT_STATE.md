@@ -1,5 +1,87 @@
 # BlueGuard project state
 
+NTC-02 final offline consolidation, 7 December 2026: before documentation
+closeout, local inspection confirmed HEAD
+`0b57d28054501fdb79367ca6b2e07431fe5b87df` on
+`feat/m4-wazuh-alert-contract`, an empty index, and only the 12 intended
+NTC-02 files changed, with existing untracked `review/` and `experiments/`
+preserved. The approved remediation archive at
+`review/BlueGuard-NTC02-remediation-20261207-0b57d28.zip` matched SHA-256
+`118069fb802b15b156dd15afc2972fc77afb141f33e829075b6054e41d88f8b9`;
+all 12 archived file hashes matched the working tree before this
+consolidation-only documentation update. The owner reports an independent
+**GO for offline consolidation**: CRC and manifest integrity passed;
+NTC02-F01/F02 were remediated with no further blocking finding. The reviewer
+ran 13/13 focused tests, 30/30 combined NTC tests under UID 65534 on Debian
+13/Python 3.13.5, and 11,120 additional scenarios including aggregate,
+collision, presence, uint64, malformed-input and synthetic integration
+checks. The combined suite used previously reviewed NTC-01 files rather
+than a full repository checkout. These are owner-supplied independent
+results, separate from local validation and CI.
+
+Fresh local WSL Python 3.12.3 validation on the complete checkout passed
+30/30 native endpoint, 99/99 host pipeline, and 143 application tests plus
+87 subtests (one existing Starlette/TestClient deprecation warning).
+`git diff --check` passed. No package installation, image build, live
+operation or deployment was performed. These local runs do not inherit
+the independent Debian review's UID 65534 or parameterized coverage.
+
+NTC-02 remains a central, pure, offline evaluator with no endpoint install,
+transport, API integration, policy change or deployment. Aggregate
+`complete` means all named deltas are arithmetically available under the
+pair checks; it does not prove counter continuity or telemetry completeness.
+Absolute interface identity, network namespace identity, atomic sampling,
+reliable elapsed time, distribution compatibility, resource impact, capture
+coverage and packet loss remain unverified. M5 and integrated M7 gates stay
+open. NTC-specific CI coverage is the next separate proposed activity.
+
+NTC-02 independent-review remediation candidate: 7 December 2026, still at
+HEAD `0b57d28054501fdb79367ca6b2e07431fe5b87df` on
+`feat/m4-wazuh-alert-contract`. Fresh local SHA-256 inspection matched the
+original 12-file review archive at
+`35e994f0cc620ce4cfda4c23e3daed97000ec846fd54aa68bda1a08b69fe226c`;
+its 12 manifest entries matched the current candidate before remediation.
+The owner reports independent 10/10 NTC-02, 27/27 combined native endpoint
+under UID 65534 on Debian 13, 4,968 additional checks, and a synthetic
+original-collector/evaluator integration pass. The reviewer used recovered
+NTC-01 files rather than a full checkout and reproduced NTC02-F01
+(misleading aggregate qualification) and NTC02-F02 (cross-name stable
+`ifindex` collision). These are owner-supplied review findings and
+validation, distinct from fresh local runs. The unstaged remediation adds
+pair eligibility, deterministic complete/partial/unknown/unavailable delta
+availability, and collision-scoped interface ambiguity; it preserves
+individual counter outcomes and unknown continuity. Fresh WSL runs passed
+13/13 focused NTC-02, 30/30 combined native endpoint, 99/99 host pipeline,
+and 143 application tests plus 87 subtests (one existing Starlette/TestClient
+warning). F-02, WP-2A, M4 and Telemetry Quality Gate v1 are unchanged.
+No live integration, M5/M7 gate closure, CI coverage or deployment follows.
+The replacement ZIP and SHA-256 manifest are under
+`review/BlueGuard-NTC02-remediation-20261207-0b57d28` with `.zip` and
+`.sha256` suffixes. The candidate stops at independent maintainer and
+focused security review without staging, commit or deployment.
+
+NTC-02 local offline review candidate: 7 December 2026. Pre-edit HEAD
+`0b57d28054501fdb79367ca6b2e07431fe5b87df` on
+`feat/m4-wazuh-alert-contract` matched the owner-specified baseline.
+The tracked tree and index were clean; existing untracked `review/` and
+`experiments/` were preserved. The owner reports GitHub Actions run
+47854238627 successful for the baseline, but it was not queried locally and
+the current CI workflow does not execute NTC tests. NTC-02 adds a pure
+offline central Python evaluator for two NTC-01/v1 samples, a bounded JSON
+loader, exact decimal deltas, explicit unknown/unavailable reason codes,
+synthetic fixtures and regressions. It does not change the endpoint collector,
+schema, API, UI, host pipeline, policy v1, or deployment. Counter continuity,
+reliable elapsed time, namespace identity, ABA recreation, capture fidelity
+and coverage remain unproven. Fresh WSL runs passed 27/27 native endpoint
+tests, 99/99 host tests, and 143 application tests plus 87 subtests (one
+existing Starlette/TestClient warning). These are local synthetic results,
+not independent review or live assurance. M5 gates and the integrated M7
+gate remain open. The candidate is unstaged and stops at independent
+maintainer and focused security review; NTC-specific CI coverage is a
+separate follow-up. The scoped ZIP and SHA-256 manifest are under
+`review/BlueGuard-NTC02-offline-review-20261207-0b57d28` with `.zip`
+and `.sha256` suffixes.
+
 NTC-01 final consolidation evidence: 7 December 2026, prepared from
 pre-consolidation HEAD `e036fd6e4036250186b7add08958a5c141443905` on
 `feat/m4-wazuh-alert-contract`. Fresh local inspection verified the reviewed

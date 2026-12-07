@@ -1,5 +1,18 @@
 # Known limitations and work remaining
 
+**NTC-02 offline source implementation (7 December 2026):** Counter deltas are
+conditional arithmetic observations, not proof of uninterrupted counter or
+interface continuity. Same-name and same-index ABA recreation, network
+namespace changes, source tampering, non-atomic sampling and undetected clock
+steps remain unresolved. No average rates, packet-loss percentage, Zeek
+comparison, freshness, capture fidelity or coverage assurance is produced.
+The one-hour bound is an offline evaluation policy, not a sampling guarantee.
+NTC-specific tests remain absent from CI.
+NTC02-F02 remediation rejects cross-name stable `ifindex` collisions for
+delta evaluation within either sample; it cannot detect every interface
+recreation or namespace switch. Aggregate complete/partial/unknown/unavailable
+describes arithmetic availability only.
+
 **NTC-01 offline candidate (7 December 2026):** Linux sysfs counters are
 sequential, non-atomic observations with driver and virtual-interface
 semantics; a stable pre/post index pair cannot exclude undetected ABA

@@ -1,5 +1,13 @@
 # System architecture
 
+**NTC-02 offline source implementation (7 December 2026):** The pure
+`app.ntc02` module evaluates two NTC-01/v1 sample objects in central Python
+source. It is not called by FastAPI, the host pipeline, or the endpoint
+collector. Qualified arithmetic differences retain unknown continuity.
+The [contract](../blue-team/native-endpoint/ntc-02-contract.md) specifies
+sample and interface boundaries. No new transport, persistence, route, or
+Assurance policy integration is present.
+
 **NTC-01 offline candidate (7 December 2026):**
 `blue-team/native-endpoint/ntc-01.sh` reads selected Linux sysfs interface
 counters and procfs boot identity into local, versioned JSON. It is not part

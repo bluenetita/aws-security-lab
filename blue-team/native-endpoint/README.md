@@ -1,5 +1,9 @@
 # NTC-01 offline native endpoint collector
 
+The separate [NTC-02 offline evaluation contract](ntc-02-contract.md)
+describes a central Python comparison of two NTC-01 samples. It adds no
+endpoint dependency, collection action, transport or live integration.
+
 `ntc-01.sh` is a read-only, one-shot POSIX Shell proof of concept for Linux
 interface statistics. It uses standard `awk`, `od` and `date`
 utilities. No endpoint language runtime, root privilege, packet capture,

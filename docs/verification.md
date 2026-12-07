@@ -1,5 +1,100 @@
 # Verification matrix and read-only checks
 
+## NTC-02 final independent review and consolidation (7 December 2026)
+
+The owner reports a GO for offline consolidation of the approved remediation
+archive at SHA-256
+`118069fb802b15b156dd15afc2972fc77afb141f33e829075b6054e41d88f8b9`.
+The reviewer verified ZIP CRC, all 12 manifest entries, and seven changed
+files relative to the original candidate. NTC02-F01 and NTC02-F02 passed
+with no additional blocking finding. Reported independent Debian 13,
+Python 3.13.5 validation passed 13/13 focused NTC-02 and 30/30 combined
+NTC tests under UID 65534, plus 11,120 parameterized scenarios: 6,561
+aggregate counter-state combinations, 225 four-interface collision patterns,
+225 interface presence patterns, 4,096 uint64 arithmetic pairs, six global
+precedence cases, six malformed structures, and one synthetic
+collector-to-evaluator integration test. The combined suite used verified
+NTC-01 files recovered from its prior approved archive rather than a full
+repository checkout. These are owner-supplied independent results, not
+fresh local or CI execution.
+
+Fresh WSL Python 3.12.3 consolidation checks on the complete checkout
+passed 30/30 native endpoint tests, 99/99 host pipeline tests, and 143
+application tests plus 87 subtests. The application suite emitted one
+existing Starlette/TestClient deprecation warning. `git diff --check`
+passed with Git's existing README LF-to-CRLF working-copy warning. No
+packages were installed. These checks are distinct from the independent
+Debian review and from CI; no local image build or live operation ran.
+The current CI workflow does not run NTC-specific tests. A successful CI
+result cannot validate NTC-01/NTC-02 behavior. Adding that coverage is the
+next separate proposed activity.
+
+## NTC-02 independent-review remediation candidate (7 December 2026)
+
+The owner reports independent verification of the original
+`review/BlueGuard-NTC02-offline-review-20261207-0b57d28.zip` at SHA-256
+`35e994f0cc620ce4cfda4c23e3daed97000ec846fd54aa68bda1a08b69fe226c`
+and all 12 manifest entries. The reviewer reports 10/10 NTC-02 tests,
+27/27 combined NTC-01/NTC-02 tests under UID 65534 on Debian 13,
+4,968 additional parameterized checks including 4,096 uint64 arithmetic
+checks, and one synthetic original-collector-to-evaluator integration test.
+The combined suite used verified NTC-01 files recovered from the previous
+review archive, not a complete repository checkout. The reviewer accepted
+the core arithmetic and offline architecture but reproduced NTC02-F01
+(aggregate `qualified` with zero deltas) and NTC02-F02 (duplicate stable
+`ifindex` across names). These are owner-supplied independent-review results,
+not fresh local execution.
+
+The local unstaged remediation adds distinct pair eligibility and
+complete/partial/unknown/unavailable aggregate states with deterministic
+mixed-result precedence. Duplicate stable `ifindex` values within either
+sample now make only affected interfaces ambiguous. The focused regressions
+cover all-missing, all-decreased, disjoint interfaces, mixed available and
+unavailable counters, collisions in either or both samples, a third
+unaffected interface, and shared `iflink` values.
+
+Fresh local WSL Python 3.12.3 checks on this remediation candidate:
+
+| Check | Result |
+| --- | --- |
+| `python3 -B -m unittest discover -s tests/native_endpoint -p 'test_ntc02.py' -v` | 13/13 passed |
+| `python3 -B -m unittest discover -s tests/native_endpoint -p 'test_*.py' -v` | 30/30 passed (17 NTC-01, 13 NTC-02) |
+| `python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -q` | 99/99 passed |
+| App-local `.venv/bin/python -B -m pytest -q` | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| `git diff --check` | Passed; Git emitted the existing README LF-to-CRLF working-copy warning |
+
+These are synthetic offline checks. The replacement review candidate is
+`review/BlueGuard-NTC02-remediation-20261207-0b57d28.zip` with an internal
+`SHA256SUMS.txt` and an external same-stem `.sha256` digest file. No CI,
+live endpoint, deployment, AWS or Wazuh validation was performed. Independent
+review of this remediation remains pending; NTC-specific CI coverage is a
+separate later activity.
+
+## NTC-02 local offline review candidate (7 December 2026)
+
+At pre-edit HEAD `0b57d28054501fdb79367ca6b2e07431fe5b87df` on
+`feat/m4-wazuh-alert-contract`, the tracked tree and index were clean.
+Existing untracked `review/` and `experiments/` were preserved. The owner
+reported GitHub Actions run 47854238627 successful; that run was not queried
+here and the workflow has no NTC-specific step. The new NTC-02 evaluator is
+an offline source candidate, not an operational result.
+
+Fresh local WSL Python 3.12.3 checks after the implementation:
+
+| Check | Result |
+| --- | --- |
+| `python3 -B -m unittest discover -s tests/native_endpoint -p 'test_*.py' -q` | 27/27 passed (17 NTC-01, 10 NTC-02) |
+| `python3 -B -m unittest discover -s tests/host_pipeline -p 'test_*.py' -q` | 99/99 passed |
+| App-local `.venv/bin/python -B -m pytest -q` | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+
+These are synthetic offline checks. There was no endpoint compatibility
+experiment, network-system-call trace, image build, CI run, AWS/cluster/Wazuh
+access, deployment, independent review, or continuity proof. NTC-specific CI
+coverage is a separate follow-up.
+The scoped candidate is packaged as
+`review/BlueGuard-NTC02-offline-review-20261207-0b57d28.zip` with
+`SHA256SUMS.txt` inside and an external same-stem `.sha256` digest file.
+
 ## NTC-01 final consolidation evidence (7 December 2026)
 
 Before evidence-only documentation edits, fresh local SHA-256 inspection

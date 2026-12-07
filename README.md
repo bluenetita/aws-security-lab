@@ -1,5 +1,9 @@
 # BlueGuard — AWS Network Security Monitoring Lab
 
+The [NTC-02 offline evaluator](blue-team/native-endpoint/ntc-02-contract.md)
+compares NTC-01 samples using exact decimal counter deltas. It makes no
+counter-continuity, capture-coverage or deployment claim.
+
 The offline [NTC-01 native endpoint proof of concept](blue-team/native-endpoint/README.md)
 provides read-only Linux interface counter evidence for future M7 Assurance
 Evolution. It has no installation, transport or integration with existing

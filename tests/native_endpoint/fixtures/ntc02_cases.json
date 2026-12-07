@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "endpoint_id": "lab-ep-1",
+    "boot_id": "12345678-1234-1234-1234-123456789abc",
+    "interface": "eth0",
+    "ifindex": "2",
+    "iflink": "2",
+    "first_counter": "100",
+    "first_at": "2026-12-07T10:00:00Z",
+    "second_counter": "120",
+    "second_at": "2026-12-07T10:01:00Z"
+  },
+  "expected": {
+    "increase": "20",
+    "zero": "0",
+    "decrease_reason": "counter_decreased",
+    "same_sample_reason": "duplicate_sample",
+    "boot_change_reason": "boot_changed",
+    "long_gap_reason": "interval_too_long"
+  }
+}
