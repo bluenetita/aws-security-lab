@@ -1,5 +1,10 @@
 # NTC-01 offline native endpoint collector
 
+The [NTC-03A enterprise Linux validation proposal](../../docs/ntc-03a-enterprise-linux-validation.md)
+defines future native VM, security and resource gates for Ubuntu Server,
+RHEL and Rocky Linux. It is planning only; distribution support remains
+unverified.
+
 The separate [NTC-02 offline evaluation contract](ntc-02-contract.md)
 describes a central Python comparison of two NTC-01 samples. It adds no
 endpoint dependency, collection action, transport or live integration.

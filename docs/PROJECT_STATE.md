@@ -1,5 +1,53 @@
 # BlueGuard project state
 
+NTC-03A documentation-only consolidation, 7 December 2026: local pre-edit
+inspection confirmed HEAD `8d33b599a3259cf8b30ec55d50f981666196ad5e`
+on `feat/m4-wazuh-alert-contract`, an empty index, and only the five intended
+documentation files changed. The approved proposal archive at
+`review/BlueGuard-NTC-03A-proposal-20261207-8d33b59.zip` matched SHA-256
+`1da3ba2343ebe5036619763807f88e32c9169b3450e8e5e21572a6c6b81b808e`.
+All six internal hashes and the five reviewed repository file bytes matched
+locally before this review-record update; existing untracked `review/` and
+`experiments/` were preserved. The owner reports an independent **GO for
+documentation-only proposal consolidation**: archive SHA-256 and CRC, all
+six internal entries, five files, NTC-01/NTC-02 contract consistency, prior
+NTC-01 15/15 and NTC-02 12/12 archive manifests, historical-document
+preservation, and scope and gate design passed review with no blocking
+architectural finding. These are owner-supplied independent review results,
+not new runtime or distribution validation.
+
+NTC03A-O01 through O04 are prerequisites for any future NTC-03B execution:
+start with smoke tests and a small pilot, then approve campaign invocation,
+runtime and storage budgets with abort conditions; calibrate and distinguish
+maximum RSS, aggregate process-tree RSS and cgroup memory; specify acceptance
+statistics, failed-run treatment, observer overhead, per-run deadlines and
+campaign stop conditions while separating tracing from benchmarks; and use
+ordered NTC-02 sample pairs distinct from rapid benchmark calls, accounting
+for second-resolution timestamps and duplicate/conflicting observations.
+The next proposed activity is NTC-03B1 isolated offline harness design,
+implementation and review under a separate scope. No performance threshold
+or distribution compatibility is approved. Native VM work requires separate
+authorization. M5 and integrated M7 gates remain open.
+
+NTC-03A proposal review candidate, 7 December 2026: pre-edit HEAD
+`8d33b599a3259cf8b30ec55d50f981666196ad5e` on
+`feat/m4-wazuh-alert-contract` matched the owner-specified baseline. The
+tracked tree and index were clean; existing untracked `review/` and
+`experiments/` were preserved. The owner reports successful GitHub Actions
+run `47888885205` for that baseline; remote logs returned HTTP 403, so exact
+remote native-test counts are unverified. The owner-supplied local baseline is
+30 native endpoint, 99 host pipeline, 143 application tests plus 87 subtests,
+and 199 source-manifest entries; these counts were not freshly rerun for this
+documentation-only proposal. [NTC-03A](ntc-03a-enterprise-linux-validation.md)
+specifies planned Ubuntu Server 24.04 LTS, RHEL 9 and Rocky Linux 9 native VM
+checks, synthetic and kernel-interface scenarios, dependency and privilege
+evidence, resource measurements, acceptance gates, and separate laboratory
+authorizations. It adds no compatibility result, support claim, collector or
+evaluator change, harness, live endpoint run, CI change or deployment. The
+proposed resource thresholds are unapproved hypotheses. NTC-03 execution and
+independent maintainer/focused security review remain pending; M5 and
+integrated M7 gates remain open.
+
 NTC-CI-01 final offline consolidation, 7 December 2026: before this
 documentation closeout, local inspection confirmed HEAD
 `809a5e4d07898ad2d9ed52d263c8f2ad0e59e6aa` on

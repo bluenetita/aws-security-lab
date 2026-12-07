@@ -1,5 +1,49 @@
 # Verification matrix and read-only checks
 
+## NTC-03A independent review and consolidation (7 December 2026)
+
+The approved proposal archive
+`review/BlueGuard-NTC-03A-proposal-20261207-8d33b59.zip` matched SHA-256
+`1da3ba2343ebe5036619763807f88e32c9169b3450e8e5e21572a6c6b81b808e`.
+Fresh local inspection at HEAD `8d33b599a3259cf8b30ec55d50f981666196ad5e`
+confirmed the branch, empty index, intended five-file scope, six internal
+SHA-256 entries and byte-for-byte match of all five repository files before
+the review-record edits. Existing untracked `review/` and `experiments/`
+were preserved. The owner reports independent archive CRC integrity, review
+of all five files, consistency with NTC-01 and NTC-02, 15/15 and 12/12
+previous archive manifest entries respectively, and historical-document
+preservation. The independent verdict was **GO for documentation-only
+proposal consolidation** with no blocking architectural finding. Those
+review results are owner-supplied; no native VM, runtime or resource test
+was performed.
+
+The independent observations are execution prerequisites, not completed
+validation:
+
+| Observation | Required before future NTC-03B execution |
+| --- | --- |
+| NTC03A-O01 | Run smoke and small pilot benchmarks first; approve total invocations, runtime, storage budget and abort conditions before the full 6,000-run-per-configuration campaign. |
+| NTC03A-O02 | Calibrate tools and report maximum RSS, aggregate process-tree RSS and cgroup memory as distinct metrics; do not substitute one for another when evaluating thresholds. |
+| NTC03A-O03 | Define the precise acceptance statistic for every resource metric, handling of failures, observer overhead, per-run deadlines and campaign stop conditions. Separate syscall tracing from normal performance runs. |
+| NTC03A-O04 | Use ordered sample pairs for NTC-02 interoperability, separate from rapid benchmark calls. Account for second-resolution timestamps, duplicate/conflicting observations and existing pair-comparability rules without changing NTC-01/NTC-02. |
+
+The [proposal](ntc-03a-enterprise-linux-validation.md) remains a planning
+document. Its performance thresholds are unapproved hypotheses, and no
+Ubuntu Server, RHEL or Rocky Linux support claim follows. NTC-03B1 is the
+next proposed isolated offline harness implementation and review; no such
+implementation or native VM operation is authorized by this consolidation.
+
+## NTC-03A validation proposal (7 December 2026)
+
+The [NTC-03A plan](ntc-03a-enterprise-linux-validation.md) proposes native
+Ubuntu Server, RHEL and Rocky Linux configuration-specific evidence gates.
+It records no new test run, VM inventory, runtime trace or resource result.
+The owner's reported baseline CI run is `47888885205` at
+`8d33b599a3259cf8b30ec55d50f981666196ad5e`; its status is reported
+successful, while remote logs returned HTTP 403 and exact native-test counts
+remain unverified. Earlier synthetic and WSL results below retain their
+original provenance and do not close NTC-03 gates.
+
 ## NTC-CI-01 final offline consolidation (7 December 2026)
 
 The approved remediation archive

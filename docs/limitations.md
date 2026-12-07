@@ -7,7 +7,8 @@ namespace changes, source tampering, non-atomic sampling and undetected clock
 steps remain unresolved. No average rates, packet-loss percentage, Zeek
 comparison, freshness, capture fidelity or coverage assurance is produced.
 The one-hour bound is an offline evaluation policy, not a sampling guarantee.
-NTC-specific tests remain absent from CI.
+The newer NTC-CI-01 baseline includes native endpoint synthetic tests in CI;
+those tests do not establish native distribution compatibility.
 NTC02-F02 remediation rejects cross-name stable `ifindex` collisions for
 delta evaluation within either sample; it cannot detect every interface
 recreation or namespace switch. Aggregate complete/partial/unknown/unavailable
