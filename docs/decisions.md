@@ -1,5 +1,34 @@
 # Architecture decisions
 
+## NTC-03B1 isolated synthetic harness decision (9 December 2026)
+
+**Status:** local offline review candidate at baseline `0fc3732185377b90b2bb78b9945968675a0042c1`.
+Keep the validation harness in development tooling, outside the endpoint and
+central application runtime. Invoke the unchanged collector only with
+harness-owned private fixture roots; compare its actual JSON through the
+unchanged evaluator. Use fixed profiles and limits, an unprivileged process
+session, bounded pipe reading and cleanup, and a versioned report. Synthetic
+timestamp injection applies only to evaluator scenarios; benchmark timing
+uses the installed date utility and an external monotonic clock.
+
+Alternatives considered: putting Python in the endpoint would violate the
+zero additional collection dependency target; testing native `/sys` or
+`/proc` in this phase would cross the separately authorized VM boundary;
+using cumulative child usage or one process's maximum RSS as an aggregate
+process-tree metric would misstate resource use. This design reports those
+metrics unavailable until a calibrated, separately approved method exists.
+It does not close native NTC-03A gates or approve performance thresholds.
+See [harness contract](../tools/ntc03b1/README.md).
+
+Final focused remediation keeps execution completion distinct from campaign
+qualification: a returned partial sample or error envelope can be a completed
+collector observation while still aborting the profile. The evidence validator
+reconstructs fixed synthetic fixture hashes, checks exact successful output
+limits and type-sensitive evaluator results, and admits consistent aborted
+reports only for diagnosis. The packager continues to require complete
+reports. Hash agreement and report validation establish internal consistency,
+not execution authenticity; independent review remains necessary.
+
 ## NTC-02 offline counter comparison decision (7 December 2026)
 
 **Status:** owner-approved for offline M7 source consolidation after

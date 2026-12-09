@@ -1,5 +1,183 @@
 # BlueGuard project state
 
+NTC-03B1 offline consolidation, 9 December 2026: before staging, HEAD was
+`0fc3732185377b90b2bb78b9945968675a0042c1` on
+`feat/m4-wazuh-alert-contract`, and all eight approved review-archive source
+files matched the working tree byte for byte. The owner reports an independent
+**GO for offline consolidation** of
+`review/BlueGuard-NTC-03B1-scenario-abort-20261209-0fc3732.zip`, SHA-256
+`d59c7705cdf9ec90d2ce5a725c1c36aa2d1095e7217e603717b71e96e7d00c61`.
+The reviewer verified ZIP CRC, all ten internal hashes, the earlier NTC-01
+15/15 and NTC-02 12/12 manifests, both archived reports and independently
+recalculated benchmark quantiles. A reconstructed temporary Debian 13.3,
+Python 3.13.5, UID 1000, zero-capability suite passed 53/53 tests without
+skips (17 NTC-01, 13 NTC-02, 23 NTC-03B1) in 31.904 seconds; it used a
+synthetic local Git commit because the original checkout was unavailable.
+Three extra synthetic faults stopped at calls 7, 15 and 20 as expected.
+F03-R2 and all earlier NTC-03B1 findings are resolved within this reviewed
+offline scope, with no new blocking finding. These are owner-supplied
+independent results, distinct from local validation and native VM evidence.
+
+Fresh local ordinary-UID WSL Python 3.12.3 checks passed the full 53/53
+native endpoint suite, the exact existing native CI Python block with 53/53
+and no skips, 99/99 host pipeline tests, and 143 application tests plus 87
+subtests (one existing Starlette/TestClient deprecation warning). The exact
+CI block discovered `test_ntc03b1.py`. New standalone synthetic smoke and
+pilot campaigns under `review/` have 21/21 and 46/46 completed calls,
+15/15 comparisons each, and zero failed, timed-out or excluded calls.
+Successful review packaging uses the same strict evidence validator;
+source-manifest and remote CI results are separate consolidation checks, not
+inferred from these local campaigns. The reviewed implementation remains
+synthetic development tooling: process-tree CPU and memory attribution are
+Unavailable. Execution authenticity is not established by JSON or hashes,
+and the trusted local fixture/utility assumption leaves filesystem races and
+uninterruptible kernel I/O limitations. Ubuntu Server, RHEL and Rocky Linux native
+compatibility and operational impact are Unverified; performance thresholds
+are unapproved, NTC-03A native gates B-G remain Unverified, and M5 and
+integrated M7 remain open. No NTC-03B2, native collection, VM access, merge
+or deployment is included in this consolidation.
+
+NTC-03B1 scenario-abort remediation candidate, 9 December 2026: HEAD remains
+`0fc3732185377b90b2bb78b9945968675a0042c1` on
+`feat/m4-wazuh-alert-contract`; changes remain unstaged. The owner reports
+independent verification of the prior `BlueGuard-NTC-03B1-final-20261209-0fc3732.zip`,
+SHA-256 `9f108b9f3325ca56ad097e38c8e5f4f335a6b65eabf7cce8a47749543cca01a3`:
+archive and ten manifest entries valid, 50/50 native tests without skips,
+ten additional packager mutations rejected, and valid smoke/pilot accepted.
+F02-R1 and the prior F03-R1 benchmark and cleanup reproductions were resolved
+within that reviewed scope. The reviewer reproduced F03-R2: an unexpected
+partial baseline scenario continued through all 21 smoke calls, then produced
+no valid diagnostic report. These are owner-supplied independent findings.
+
+The local candidate now checks the shared expected classification immediately
+after every interoperability collector return. Ordinary scenarios require
+`ok`; `missing_counter` and `invalid_counter` require `partial`; the
+`error_envelope` case still requires its specific error reason. Unexpected
+completed classifications stop before the next collector call and retain the
+actual scenario record, abort reason, call counts and cleanup result. The
+diagnostic validator accepts the last unexpected completed observation only
+in an aborted report; successful review packaging still rejects all aborted
+reports. A real synthetic baseline missing-counter fault stopped after six
+smoke calls, wrote a valid aborted report and exited nonzero. A synthetic
+unexpected error envelope also stopped after six calls. Fresh ordinary-UID
+WSL Python 3.12.3 checks passed 53/53 native endpoint tests (17 NTC-01,
+13 NTC-02, 23 NTC-03B1), 99/99 host pipeline tests, and 143 application
+tests plus 87 subtests (one existing Starlette/TestClient deprecation
+warning). Fresh standalone synthetic smoke and pilot reports under `review/`
+have 21/21 and 46/46 completed calls, 15/15 comparisons each, and zero
+failed, timed-out or excluded calls. These offline checks do not prove
+execution authenticity, native distribution compatibility or performance
+acceptance. Process-tree CPU/RSS attribution remains Unavailable; native
+NTC-03A gates, M5 and integrated M7 remain Unverified/open. Independent
+review of this replacement candidate is pending; no staging, commit, CI
+change, native collection, VM access or deployment occurred.
+
+NTC-03B1 final focused remediation candidate, 9 December 2026: HEAD remains
+`0fc3732185377b90b2bb78b9945968675a0042c1` on
+`feat/m4-wazuh-alert-contract`; changes remain unstaged. The owner reports
+independent integrity verification of the preceding remediation ZIP, SHA-256
+`7210a6f734ea1c9d2a7ee3faee7e6f1097f0d94d348a27781b5d68847910d361`,
+all ten entries, 45/45 reconstructed native tests on Debian 13.3/Python
+3.13.5/UID 1000/zero effective capabilities, 165 evaluator mutations, and
+both archived reports. Git HEAD retrieval alone was simulated in that
+reconstruction. The owner identified two residual consistency findings,
+NTC03B1-F02-R1 and NTC03B1-F03-R1; these results are owner-supplied review
+evidence, not a local rerun or native distribution validation.
+
+The local candidate now enforces exact completed-output limits, strict integer
+and type-sensitive evaluator checks, bounded calibration, and independently
+reconstructed hashes for fixed synthetic fixture trees. It distinguishes
+execution completion from qualification so unexpected partial/error samples
+remain completed but excluded observations in an aborted report. Preparation,
+calibration and provenance preserve known cleanup failures. The harness
+validates report semantics before declaring completion; the packager still
+rejects aborted evidence. Regression tests exercise the actual packager with
+contradictory complete reports and genuine aborted evidence. Fresh ordinary
+UID WSL Python 3.12.3 checks passed 50/50 native endpoint tests (17 NTC-01,
+13 NTC-02, 20 NTC-03B1), 99/99 host pipeline tests, and 143 application tests
+plus 87 subtests (one existing Starlette/TestClient deprecation warning).
+Fresh synthetic smoke and pilot reports under `review/` have 21/21 and 46/46
+completed calls, 15/15 evaluator comparisons each, and no failed, timed-out
+or excluded calls. These reports do not prove execution authenticity, native
+endpoint compatibility, operational impact or performance acceptance.
+Process-tree CPU/RSS attribution remains Unavailable; NTC-03A native gates,
+M5 and integrated M7 remain Unverified/open. Offline independent review of
+this replacement candidate is pending; no staging, commit, CI change, native
+collection, VM access or deployment occurred.
+
+NTC-03B1 independent-review remediation candidate, 9 December 2026:
+HEAD remained `0fc3732185377b90b2bb78b9945968675a0042c1` on
+`feat/m4-wazuh-alert-contract`, with the prior NTC-03B1 candidate unstaged.
+The owner supplied an independent review of
+`review/BlueGuard-NTC-03B1-offline-20261209-0fc3732.zip`, SHA-256
+`0d23e3ec470ac9dba24cea708374cc201189fe277c6fe9d9870f0b47ebd39b95`.
+The reviewer reports archive CRC and ten manifest entries verified, earlier
+NTC-01/NTC-02 manifests reverified, source hashes and archived quantiles
+matched, and 39/39 reconstructed native endpoint tests passed on Debian
+13.3/Python 3.13.5/UID 1000 with zero effective capabilities and no skips.
+Only Git HEAD retrieval was mocked with a reconstruction marker. This is
+owner-supplied independent evidence, not a local rerun or native distribution
+validation. Findings NTC03B1-F01, F02 and F03 blocked consolidation: the
+oracle did not qualify null and other result fields, the packager accepted
+incomplete reports, and execution failures lacked structured evidence and
+complete campaign bounds. Parent traversal and symlink ancestor checks also
+needed hardening.
+
+The unstaged local remediation compares complete NTC-02 result objects against
+fixed expected outcomes, validates actual NTC-01/v1 collector samples and
+specific error envelopes, uses one bounded evidence validator in harness
+tests and packaging, records abort reports with nonzero CLI exit, bounds Git
+retrieval and calibration by the remaining campaign time, and rejects
+canonical fixture-root escapes. Fresh local unprivileged WSL Python 3.12.3
+checks passed 45/45 native endpoint tests (30 existing plus 15 harness),
+99/99 host pipeline tests, and 143 application tests plus 87 subtests (one
+existing Starlette/TestClient deprecation warning). The 15-test harness suite
+includes evaluator-result mutation, incomplete/contradictory/oversized report
+rejection, successful and failed packaging, timeout and cleanup-failure
+evidence, source provenance and deadline checks. These results remain local
+synthetic evidence. Fresh standalone smoke and pilot reports under `review/`
+record 21/21 and 46/46 completed collector calls respectively, 15/15 full
+interoperability comparisons each, and zero failed, timed-out or excluded
+calls; the strict packager accepted them for the replacement review ZIP.
+Independent review of the replacement candidate is
+pending; no native VM collection, staging, commit, CI change or deployment
+occurred. Process-tree CPU/RSS attribution, runtime syscall tracing,
+distribution compatibility, operational impact, performance acceptance,
+NTC-03A gates B-G, M5 and integrated M7 remain Unverified/open.
+
+NTC-03B1 offline harness review candidate, 9 December 2026: pre-edit HEAD
+`0fc3732185377b90b2bb78b9945968675a0042c1` on
+`feat/m4-wazuh-alert-contract` matched the owner-specified baseline. The
+tracked tree and index were clean; existing untracked `review/` and
+`experiments/` were preserved. The owner reports successful GitHub Actions
+run `47903612387`, including the native endpoint step, for that baseline;
+its remote logs were not checked here and it does not cover these local
+changes. A separate Python standard-library laboratory
+harness now exercises the unchanged NTC-01 collector on private synthetic
+roots and the unchanged NTC-02 evaluator on actual collector JSON. Its fixed
+five-call smoke and 30-call pilot profiles, 16 interoperability calls,
+privilege gate, bounded supervision, evidence-v1 report and limitations are
+documented in [the harness contract](../tools/ntc03b1/README.md). This is a
+local candidate for independent maintainer and focused security review; no
+staging, commit, native VM operation, CI workflow change or deployment has
+occurred.
+
+Fresh local WSL Python 3.12.3 validation under the ordinary account passed
+the new harness suite 9/9, full native endpoint discovery 39/39, host pipeline
+99/99, and application pytest 143 tests plus 87 subtests (one existing
+Starlette/TestClient deprecation warning). The smoke and pilot campaigns
+passed within the new suite. O01 is implemented as bounded profiles and abort
+conditions; O04 is addressed within synthetic collector/evaluator comparison.
+O02 explicitly leaves reliable process-tree CPU and memory measurement
+Unavailable, and O03 has supervision and descriptive statistics but no
+approved performance thresholds or runtime syscall trace. These observations
+remain prerequisites for native execution; they are not closed as native
+gates. Ubuntu Server, RHEL and Rocky Linux support, operational impact,
+performance acceptance, NTC-03A gates B-G, M5 and integrated M7 remain
+Unverified/open. A separately authorized NTC-03B2 Ubuntu Server pilot must
+approve the exact VM, account, utility/resource method, interface, limits,
+private evidence handling and cleanup before native collection.
+
 NTC-03A documentation-only consolidation, 7 December 2026: local pre-edit
 inspection confirmed HEAD `8d33b599a3259cf8b30ec55d50f981666196ad5e`
 on `feat/m4-wazuh-alert-contract`, an empty index, and only the five intended

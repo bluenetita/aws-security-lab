@@ -1,5 +1,160 @@
 # Verification matrix and read-only checks
 
+## NTC-03B1 offline consolidation (9 December 2026)
+
+The owner reports an independent **GO for offline consolidation** of
+`review/BlueGuard-NTC-03B1-scenario-abort-20261209-0fc3732.zip`, SHA-256
+`d59c7705cdf9ec90d2ce5a725c1c36aa2d1095e7217e603717b71e96e7d00c61`.
+The reviewer verified ZIP CRC, all ten internal hashes, the earlier NTC-01
+15/15 and NTC-02 12/12 manifests, archived smoke/pilot evidence, and
+independently recalculated benchmark quantiles. The reconstructed Debian
+13.3/Python 3.13.5 suite passed 53/53 tests without skips in 31.904 seconds
+under UID 1000 with zero effective capabilities (17 NTC-01, 13 NTC-02,
+23 NTC-03B1). A synthetic local Git commit stood in for the unavailable
+original checkout. Additional missing-TX, invalid-boot and missing-RX-error
+faults stopped at calls 7, 15 and 20. The reviewer found F03-R2 and all
+earlier NTC-03B1 findings resolved within this offline scope, with no new
+blocking finding. These are owner-supplied independent results.
+
+| Fresh local WSL Python 3.12.3 check | Result |
+| --- | --- |
+| Full native endpoint discovery, ordinary UID | 53/53 passed: 17 NTC-01, 13 NTC-02, 23 NTC-03B1 |
+| Exact existing Native Endpoint Regression Tests Python block | 53/53 passed without skips; `test_ntc03b1.py` discovered |
+| Host pipeline discovery | 99/99 passed |
+| App-local pytest | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| Fresh standalone smoke and pilot | 21/21 and 46/46 completed; 15/15 comparisons each; zero failed, timed-out or excluded |
+
+The two campaigns are synthetic fixture executions and do not establish
+execution authenticity, native distribution compatibility, operational
+impact or approved performance thresholds. The harness assumes trusted local
+fixtures and utilities; filesystem swap races and uninterruptible kernel I/O
+remain limitations. Process-tree CPU/RSS attribution is Unavailable.
+NTC-03A native gates B-G, M5 and integrated M7 remain open. No NTC-03B2,
+native collection, VM access, merge or deployment occurred.
+
+## NTC-03B1 scenario-abort remediation (9 December 2026)
+
+The owner reports independent integrity verification of the prior archive,
+SHA-256 `9f108b9f3325ca56ad097e38c8e5f4f335a6b65eabf7cce8a47749543cca01a3`,
+all ten manifest entries, 50/50 native tests without skips, ten additional
+packager rejections and successful smoke/pilot acceptance. F02-R1 and the
+earlier F03-R1 benchmark and cleanup cases were resolved. F03-R2 reproduced
+an unexpected partial baseline scenario that ran through all 21 smoke calls
+and failed to return diagnostic evidence. These are owner-supplied results.
+
+| Fresh local offline WSL Python 3.12.3 check | Result |
+| --- | --- |
+| Full native endpoint discovery, ordinary UID | 53/53 passed: 17 NTC-01, 13 NTC-02, 23 NTC-03B1; no skips |
+| Host pipeline discovery | 99/99 passed |
+| App-local pytest | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| Fresh standalone smoke and pilot | 21/21 and 46/46 completed; 15/15 comparisons each; zero failed, timed-out or excluded |
+
+Focused regressions run the unchanged collector on private synthetic
+fixtures. A missing `rx_packets` value in the sixth smoke invocation, the
+baseline scenario, now produces exactly six attempted and completed calls,
+one scenario record classified `partial`, an explicit baseline abort reason,
+known cleanup success, a nonzero CLI exit and valid diagnostic evidence.
+An unexpected error envelope in that ordinary scenario also stops after six
+calls with valid aborted evidence. Full campaigns retain the intended
+`partial` classifications for `missing_counter` and `invalid_counter` and
+the intended error-envelope classification and reason. The actual packager
+rejects the aborted scenario report and accepts valid complete reports;
+existing benchmark abort and cleanup regressions remain passing.
+
+These are synthetic local checks only. Process-tree CPU/RSS attribution is
+Unavailable; native distribution compatibility, operational impact and
+performance acceptance remain Unverified. NTC-03A native gates, M5 and
+integrated M7 remain open. No native collection, VM access, CI change,
+package installation or deployment occurred.
+
+## NTC-03B1 final focused remediation (9 December 2026)
+
+The owner reports independent verification of the preceding remediation ZIP,
+SHA-256 `7210a6f734ea1c9d2a7ee3faee7e6f1097f0d94d348a27781b5d68847910d361`,
+all ten manifest entries, 45/45 reconstructed native tests on Debian 13.3,
+165 evaluator-result mutations, and both archived smoke and pilot reports.
+Git HEAD retrieval was simulated in that reconstructed environment. Findings
+NTC03B1-F02-R1 and NTC03B1-F03-R1 prompted this final local candidate.
+
+| Fresh local offline WSL Python 3.12.3 check | Result |
+| --- | --- |
+| Full native endpoint discovery, ordinary UID | 50/50 passed: 17 NTC-01, 13 NTC-02, 20 NTC-03B1; no skips |
+| Host pipeline discovery | 99/99 passed |
+| App-local pytest | 143 tests and 87 subtests passed; one existing Starlette/TestClient deprecation warning |
+| Fresh standalone smoke and pilot | 21/21 and 46/46 completed; 15/15 comparisons each; zero failed, timed-out or excluded |
+
+Focused tests use the actual packager to reject oversized successful output,
+impossible calibration, boolean exit codes, boolean or floating evaluator
+counts, changed fixture hashes, incomplete reports, and genuine aborted
+reports. The packager accepts valid complete reports. Separate regressions
+produce an actual missing-counter partial observation, an unexpected error
+envelope, and preparation failures with known cleanup failure; aborted reports
+pass semantic validation only with `require_complete=False`. The fixture hash
+is independently reconstructed for the fixed local synthetic tree, while
+SHA-256 and JSON validation cannot prove execution authenticity. Native
+distribution support, process-tree CPU/RSS attribution, operational impact
+and performance acceptance remain Unverified or Unavailable as specified in
+the [harness contract](../tools/ntc03b1/README.md). NTC-03A native gates,
+M5 and integrated M7 remain open. No native collection, VM access, CI change,
+package installation or deployment occurred.
+
+## NTC-03B1 independent-review remediation (9 December 2026)
+
+The owner reports independent verification of the initial NTC-03B1 archive
+SHA-256 `0d23e3ec470ac9dba24cea708374cc201189fe277c6fe9d9870f0b47ebd39b95`,
+CRC, all ten internal hashes, source hashes, archived quantiles and 39/39
+reconstructed tests on Debian 13.3/Python 3.13.5/UID 1000 with zero effective
+capabilities. Git HEAD retrieval alone was mocked due to the absent full
+checkout. Findings F01-F03 blocked consolidation. The local remediation and
+[versioned evidence contract](../tools/ntc03b1/README.md) require exact
+collector shape and error reason, full NTC-02 outcomes including null deltas,
+complete validated reports before packaging, and structured abort evidence.
+The review manifest verifies bytes, not execution or authenticity.
+
+| Fresh local WSL Python 3.12.3 check | Result |
+| --- | --- |
+| Full native endpoint discovery, ordinary UID | 45/45 passed: 17 NTC-01, 13 NTC-02, 15 NTC-03B1; no skips |
+| Host pipeline discovery | 99/99 passed |
+| App-local pytest | 143 tests and 87 subtests passed; existing Starlette/TestClient deprecation warning |
+
+Finding-specific tests mutate evaluator results, report completeness,
+classifications, source hashes, statistics, cleanup and JSON encoding; they
+exercise successful packaging and rejection of failed or incomplete reports.
+Fresh standalone smoke and pilot reports in `review/` record 21/21 and 46/46
+completed collector calls respectively, 15/15 full comparisons each, and
+zero failed, timed-out or excluded calls. The strict packager accepted these
+reports for a replacement local review archive; CRC, internal hashes and
+workspace source bytes were checked after packaging.
+These are synthetic local results. Native compatibility, reliable process-tree
+CPU/RSS, syscall trace, operational impact and performance acceptance remain
+Unverified. NTC-03A gates B-G, M5 and integrated M7 remain open. No native VM,
+CI, package installation or deployment action was performed.
+
+## NTC-03B1 offline harness review candidate (9 December 2026)
+
+At HEAD `0fc3732185377b90b2bb78b9945968675a0042c1` on
+`feat/m4-wazuh-alert-contract`, the tracked tree and index were clean before
+edits; existing untracked `review/` and `experiments/` were preserved. The
+owner reports successful GitHub Actions run `47903612387` for that baseline;
+its remote logs were not checked and it does not cover this candidate. The
+[harness contract](../tools/ntc03b1/README.md) defines private synthetic
+fixtures, bounded smoke/pilot execution, strict versioned evidence, real
+collector JSON passed to NTC-02, monotonic timing, supervision and explicit
+unavailable process-tree resource metrics. It is an offline review candidate,
+not an authorized native VM run or a distribution support result.
+
+Fresh local WSL Python 3.12.3 checks under the ordinary account passed the
+new harness suite 9/9, full native endpoint discovery 39/39 (the prior 30
+plus nine), host pipeline 99/99, and app-local pytest 143 tests plus 87
+subtests. The application emitted its existing Starlette/TestClient
+deprecation warning. The smoke and pilot profiles both completed within the
+new suite with all 15 evaluator comparisons matching expected status,
+reason and exact deltas. These are synthetic WSL results only. CPU and memory
+process-tree attribution, native compatibility, runtime syscall trace,
+operational impact and performance acceptance remain Unverified. NTC-03A
+gates B through G, M5 and integrated M7 remain open. No CI workflow change,
+package installation, native telemetry collection or deployment occurred.
+
 ## NTC-03A independent review and consolidation (7 December 2026)
 
 The approved proposal archive

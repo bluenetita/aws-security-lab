@@ -1,5 +1,9 @@
 # NTC-01 offline native endpoint collector
 
+The [NTC-03B1 offline harness](../../tools/ntc03b1/README.md) is separate
+development tooling. It uses synthetic fixture roots and adds no endpoint
+runtime dependency or native distribution validation.
+
 The [NTC-03A enterprise Linux validation proposal](../../docs/ntc-03a-enterprise-linux-validation.md)
 defines future native VM, security and resource gates for Ubuntu Server,
 RHEL and Rocky Linux. It is planning only; distribution support remains
