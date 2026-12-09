@@ -1,5 +1,54 @@
 # Verification matrix and read-only checks
 
+## NTC-03B2 operator-supplied native functional pilot (9 December 2026)
+
+The operator reports a **PASS within the tested laboratory configuration**.
+Documentation review HEAD is `37e50ab0e6d0aa41ccfd3f6e4d1b57a3673418b0`;
+Codex did not access the VM or reproduce collection. The environment was
+Ubuntu 24.04.4 LTS, x86_64, unsigned Mainline Linux 6.9.9-060909-generic,
+one vCPU, approximately 3.8 GiB RAM, UID 1000 with zero effective
+capabilities, and AppArmor enabled with an unconfined execution context.
+It had dash 0.5.12-6ubuntu5, GNU Coreutils 9.4-3ubuntu6.3, GNU AWK 5.2.1
+and GNU Time 1.9. No additional
+packages were installed. Original VM image provenance is unverified.
+
+| Native observation | Interface selection | Valid counters | Wall / reported CPU | JSON bytes |
+| --- | --- | --- | --- | --- |
+| T01 | Loopback | 8/8 | 40 / 40 ms | 690 |
+| T02 | Ethernet | 8/8 | 40 / 30 ms | 701 |
+| T03 | Loopback and Ethernet | 16/16 | 70 / 60 ms | 1181 |
+| T04 | Loopback and Ethernet | 16/16 | 70 / 70 ms | 1181 |
+
+The four calls occurred in separate execution windows: two individual
+observations and one bounded two-observation campaign. They were **not** one
+five-minute campaign. All four had exit zero, empty stderr, no timeout and
+3840 KiB reported maximum RSS. Totals: 4/4 successful, 48/48 valid counter
+observations, 16/16 evidence checksums verified centrally, and 33980 bytes
+retained in the private VM pilot directory. Operator-supplied postflight
+observations report
+unchanged kernel, UID/GID, observed capabilities and AppArmor execution
+context; the same observed interfaces; available sysfs and procfs; and no
+recorded monitor PID/PGID groups observed. The private evidence directory
+had mode 700 and retained 33980 bytes. These observations do not constitute
+complete system-state attestation or complete process-tree cleanup proof;
+deletion of retained evidence was not reported. Maximum RSS is not calibrated
+aggregate process-tree peak RSS.
+
+Exactly one temporal native pair, T03–T04, was evaluated across the two
+interfaces. NTC-02 returned `status=complete`, `pair_eligibility=eligible`
+and `delta_counts` of 16 qualified, zero unknown and zero unavailable. The
+central validation wrapper independently checked same boot identity and
+arithmetic correctness for all 16 qualified deltas. Ethernet had eight
+qualified deltas (four positive, four zero); loopback had eight (all zero).
+Each had `identity_consistency=observed_match`, `continuity=unknown` and
+`average_rate=null`. These are conditional counter observations, with no
+capture completeness, loss or Zeek reconciliation claim. The earlier
+NTC-03B1 results below are synthetic fixture evidence, not native pilot
+observations. The [NTC-03A gate map](ntc-03a-enterprise-linux-validation.md)
+keeps full qualification open, as do M5 and integrated M7. No statistical
+performance acceptance, execution authenticity guarantee, runtime syscall
+trace or complete no-network/no-write proof follows from this pilot.
+
 ## NTC-03B1 offline consolidation (9 December 2026)
 
 The owner reports an independent **GO for offline consolidation** of

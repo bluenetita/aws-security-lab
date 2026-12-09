@@ -1,5 +1,63 @@
 # BlueGuard project state
 
+NTC-03B2 native functional smoke pilot, 9 December 2026: at documentation
+review, HEAD was `37e50ab0e6d0aa41ccfd3f6e4d1b57a3673418b0` on
+`feat/m4-wazuh-alert-contract`; the tracked tree was clean before these edits.
+The owner reports independent **GO for documentation consolidation**, subject
+to the three clarifications recorded here. The reviewed 27979-byte diff was
+`review/BlueGuard-NTC03B2-documentation-review.diff`, SHA-256
+`a76b644b6bd83a4317babfd33f396c837a9ae9da90624a94cdd6134f86aa687f`;
+its five-file content matched the scoped working-tree diff byte for byte
+before clarification. This independent review is owner-supplied, not a new
+native run or a review of the subsequent clarification edits.
+
+The operator reports **PASS within the tested laboratory configuration** on
+Ubuntu 24.04.4 LTS, x86_64, Linux 6.9.9-060909-generic (unsigned Mainline
+kernel), one vCPU and approximately 3.8 GiB RAM. Collection used UID 1000
+with zero effective capabilities, AppArmor enabled with an unconfined
+execution context, dash 0.5.12-6ubuntu5, Coreutils 9.4-3ubuntu6.3, and
+GNU AWK 5.2.1; GNU Time 1.9 measured the runs. No additional packages were
+installed, and the operator reports existing kernel and system configuration
+preserved. Original VM image provenance was not independently verified.
+
+The operator reports four successful invocations across **separate execution
+windows**: two individual observations and one bounded two-observation
+campaign, not one five-minute campaign. Loopback and Ethernet individually
+returned 8/8 valid counters in 40 ms wall time each (40/30 ms reported CPU,
+690/701-byte JSON). Two combined-interface calls each returned 16/16 valid
+counters in 70 ms wall time (60/70 ms reported CPU, 1181-byte JSON).
+All four reported 3840 KiB maximum RSS, exit zero, empty stderr and no
+timeout. Totals were 4/4 successful observations and 48/48 valid counter
+observations. The operator reports 16/16 evidence checksums verified
+centrally and 33980 bytes retained in the private VM pilot directory;
+checksums do not establish execution authenticity.
+Operator-supplied postflight observations report unchanged kernel, UID/GID,
+observed capabilities and AppArmor execution context; the same observed
+interfaces; available sysfs and procfs; and no recorded monitor PID/PGID
+groups observed. The private evidence directory had mode 700 and retained
+33980 bytes. This is not a complete system-state attestation or complete
+process-tree cleanup proof; deletion of retained evidence was not reported.
+
+Exactly one temporal native pair, T03–T04, was evaluated across the two
+interfaces. NTC-02 returned `status=complete`, `pair_eligibility=eligible`
+and `delta_counts` of 16 qualified, zero unknown and zero unavailable.
+The central validation wrapper independently checked the same boot identity
+and arithmetic correctness of all 16 qualified deltas. Ethernet had
+eight qualified deltas (four positive, four zero); loopback had eight (all
+zero). Identity consistency was `observed_match`, continuity remained
+`unknown`, and average rate was `null` for both. This is operator-supplied
+native laboratory evidence, separate from the earlier synthetic regressions;
+Codex did not reproduce the VM execution. The [NTC-03A gate map](ntc-03a-enterprise-linux-validation.md)
+records partial evidence for B, C, E and F. A has prior offline evidence,
+while D and G remain unverified; no full native qualification gate closes.
+There is no approved statistical performance acceptance, calibrated aggregate
+process-tree memory, runtime syscall trace or complete no-network/no-write
+proof, packet capture completeness, packet loss measurement, or Zeek
+reconciliation. The custom Mainline kernel is not standard Ubuntu GA
+qualification; RHEL and Rocky Linux remain unverified. M5 and integrated M7
+remain open. Documentation consolidation adds no new native execution,
+deployment or milestone closure.
+
 NTC-03B1 offline consolidation, 9 December 2026: before staging, HEAD was
 `0fc3732185377b90b2bb78b9945968675a0042c1` on
 `feat/m4-wazuh-alert-contract`, and all eight approved review-archive source

@@ -1,13 +1,25 @@
 # NTC-01 offline native endpoint collector
 
+The operator reported an NTC-03B2 **native functional smoke pilot PASS within
+one tested laboratory configuration** on 9 December 2026: Ubuntu 24.04.4
+LTS, x86_64, unsigned Mainline Linux 6.9.9-060909-generic, UID 1000 and zero
+effective capabilities. Four calls across separate execution windows returned
+48/48 valid counter observations. Exactly one temporal pair, T03–T04, was
+evaluated across both interfaces: NTC-02 produced 16 qualified deltas, and
+the central validation wrapper independently verified their arithmetic and
+same boot identity. This was operator-supplied evidence, not a Codex
+reproduction or a distribution support decision. The [pilot record and gate map](../../docs/ntc-03a-enterprise-linux-validation.md)
+retain the custom-kernel, image-provenance, runtime-security, resource and
+other-distribution limitations.
+
 The [NTC-03B1 offline harness](../../tools/ntc03b1/README.md) is separate
 development tooling. It uses synthetic fixture roots and adds no endpoint
 runtime dependency or native distribution validation.
 
-The [NTC-03A enterprise Linux validation proposal](../../docs/ntc-03a-enterprise-linux-validation.md)
-defines future native VM, security and resource gates for Ubuntu Server,
-RHEL and Rocky Linux. It is planning only; distribution support remains
-unverified.
+The [NTC-03A enterprise Linux validation plan](../../docs/ntc-03a-enterprise-linux-validation.md)
+defines native VM, security and resource gates for Ubuntu Server, RHEL and
+Rocky Linux. The limited NTC-03B2 pilot does not close those gates;
+distribution support remains unverified.
 
 The separate [NTC-02 offline evaluation contract](ntc-02-contract.md)
 describes a central Python comparison of two NTC-01 samples. It adds no
@@ -18,8 +30,8 @@ interface statistics. It uses standard `awk`, `od` and `date`
 utilities. No endpoint language runtime, root privilege, packet capture,
 network access, installation, background service or system configuration
 change is required by the collector. No additional collection package is the
-design target; installed utility availability remains unverified on the
-three target distributions.
+design target; installed utility availability was observed on one Ubuntu
+Mainline-kernel VM, while broader distribution availability is unverified.
 
 Example for a separately authorized local experiment:
 
@@ -60,13 +72,14 @@ kernel I/O. Any later deployment needs an externally enforced schedule and
 failure isolation. Static source checks for network commands are not a
 network system-call trace.
 
-Ubuntu Server, RHEL and Rocky Linux are compatibility targets only. No
-distribution-specific, SELinux, AppArmor or endpoint impact measurement has
-yet run. NTC-01 stops at offline independent review; there is no systemd
-activation, transport, Wazuh connection, ingestion or deployment.
+Ubuntu Server, RHEL and Rocky Linux are compatibility targets only. The
+operator-supplied pilot observed AppArmor enabled but ran unconfined; it did
+not establish confined-policy behavior, calibrated resource impact or
+distribution support. NTC-01 has no systemd activation, transport, Wazuh
+connection, ingestion or deployment.
 
 | Target | Status | Evidence needed before support claim |
 | --- | --- | --- |
-| Ubuntu Server | Target, unverified | Unprivileged native read and utility availability, shell behavior and resource impact |
+| Ubuntu Server | Limited operator-supplied smoke pass on one Mainline-kernel VM; support unverified | Standard-image provenance and GA-kernel qualification, security and resource gates |
 | Red Hat Enterprise Linux | Target, unverified | Same, including SELinux policy behavior |
 | Rocky Linux | Target, unverified | Same, including SELinux policy behavior |

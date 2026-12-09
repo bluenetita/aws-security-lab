@@ -1,6 +1,63 @@
 # NTC-03A enterprise Linux compatibility validation proposal
 
-Status: **proposal for independent review and separate laboratory authorization**, 7 December 2026. Baseline: `8d33b599a3259cf8b30ec55d50f981666196ad5e`, branch `feat/m4-wazuh-alert-contract`. This document specifies future NTC-03 validation; it records no new native endpoint run, support decision, resource measurement, installation, or deployment. NTC-01 and NTC-02 remain offline source work. M5 and integrated M7 gates remain open.
+Status: **qualification plan with a limited operator-supplied native smoke pilot**, updated 9 December 2026. Original proposal baseline: `8d33b599a3259cf8b30ec55d50f981666196ad5e`; pilot documentation baseline: `37e50ab0e6d0aa41ccfd3f6e4d1b57a3673418b0`, branch `feat/m4-wazuh-alert-contract`. The pilot is not a distribution support decision or completed resource/security qualification. M5 and integrated M7 gates remain open.
+
+## NTC-03B2 smoke pilot and NTC-03A gate map (9 December 2026)
+
+The operator reports **PASS within the tested laboratory configuration** for
+four native NTC-01 invocations on Ubuntu 24.04.4 LTS, x86_64, unsigned
+Mainline Linux 6.9.9-060909-generic, one vCPU and approximately 3.8 GiB RAM.
+The account had UID 1000 and zero effective capabilities. AppArmor was enabled,
+but execution was unconfined. The reported userspace included dash
+0.5.12-6ubuntu5, GNU Coreutils 9.4-3ubuntu6.3, GNU AWK 5.2.1 and GNU Time
+1.9. There was a loopback and an Ethernet interface, no additional package
+installation, and no reported change to existing kernel or system
+configuration. The original VM image provenance was not independently
+verified. These are operator-supplied results; Codex did not reproduce them.
+
+The calls were in **separate execution windows**: T01 loopback and T02
+Ethernet were individual observations, followed by one bounded two-observation
+campaign, T03 and T04, using both interfaces. They were not all executed
+within a single five-minute campaign. Each single-interface call had 8/8
+valid counters, 40 ms wall time and 690/701-byte JSON respectively, with
+40/30 ms reported CPU time. Each combined call had 16/16 valid counters,
+70 ms wall time and 1181-byte JSON, with 60/70 ms reported CPU time. All
+four reported 3840 KiB maximum RSS, exit zero, empty stderr and no timeout:
+4/4 successful calls and 48/48 valid counter observations. The operator
+reports 16/16 evidence checksums verified centrally and 33980 bytes
+retained in the private VM pilot directory. Operator-supplied postflight
+observations report unchanged kernel,
+UID/GID, observed capabilities and AppArmor execution context; the same
+observed interfaces; available sysfs and procfs; and no recorded monitor
+PID/PGID groups observed. The private evidence directory had mode 700 and
+retained 33980 bytes. This is not a complete system-state attestation or
+complete process-tree cleanup proof; deletion of retained evidence was not
+reported.
+
+Exactly one temporal native pair, T03–T04, was evaluated across the two
+interfaces. NTC-02 returned `status=complete`, `pair_eligibility=eligible`
+and `delta_counts` of 16 qualified, zero unknown and zero unavailable. The
+central validation wrapper independently checked same boot identity and
+arithmetic correctness for all 16 qualified deltas. Ethernet had eight
+qualified deltas (four positive, four zero); loopback had eight (all zero).
+Both had `identity_consistency=observed_match`, `continuity=unknown` and
+`average_rate=null`. Arithmetic qualification does not prove counter
+continuity, packet capture completeness, packet loss or Zeek reconciliation.
+
+| NTC-03A gate | Evidence from this pilot and earlier offline work | Qualification status |
+| --- | --- | --- |
+| A. Repository and synthetic | Earlier NTC-03B1 review and 53/53 WSL synthetic suite at its documented baseline; pilot documentation HEAD identified. No fresh synthetic suite or full source/blob attestation for this pilot was supplied. | Prior offline evidence; full gate not newly closed. |
+| B. Environment inventory | Release, custom kernel, architecture, resources, UID/capabilities, AppArmor context and utility versions reported. Postflight observations include unchanged kernel, UID/GID, observed capabilities, AppArmor context and interfaces, with sysfs/procfs available. Original image provenance, full mount/namespace and package-ownership inventory not independently verified. | Partial; standard-image qualification open. |
+| C. Unprivileged native collection | Four successful real loopback/Ethernet calls, 48/48 valid counters, ordinary UID and zero effective capabilities. Failure-state and confined-policy native behavior were not tested. | Functional smoke pass for this configuration; full gate open. |
+| D. Security/read-only | Recorded monitor PID/PGID groups were not observed at postflight; private evidence directory mode 700, with 33980 bytes retained. No complete process-tree cleanup proof, runtime syscall trace, complete no-network/no-write proof or full pre/post state attestation. | Unverified. |
+| E. Operational impact | Four wall/CPU/output and maximum-RSS observations with no timeout. No calibrated aggregate process-tree memory attribution, approved thresholds, representative campaign or statistical acceptance. | Descriptive smoke measurements only; gate open. |
+| F. Collector/evaluator interoperation | Exactly one native pair, T03–T04, was eligible across two interfaces. NTC-02 produced 16 qualified deltas; the central validation wrapper independently verified same boot identity and all 16 arithmetic results. Continuity stayed unknown; broader error/partial interoperation remains synthetic evidence. | Native success-pair smoke pass; full gate open. |
+| G. Distribution decision | No independent maintainer and focused security decision on A-F or standard Ubuntu image/kernel, and no RHEL/Rocky native runs. | Unverified; no support decision. |
+
+The full NTC-03A acceptance protocol below remains a future qualification
+task. This pilot does not establish execution authenticity, a calibrated
+aggregate process-tree memory peak, statistical performance acceptance,
+runtime network/write absence, capture coverage or production readiness.
 
 ## Scope and evidence boundaries
 
@@ -10,11 +67,11 @@ The current 17 NTC-01 and 13 NTC-02 regression tests use synthetic fixtures. A W
 
 ## Proposed compatibility matrix
 
-These are **planned targets**, not verified compatibility or an assertion about current image availability or vendor lifecycle. Choose supported, unchanged images already approved for the isolated laboratory. Record the exact point release and image provenance before testing; if an image differs, amend the matrix before running. A second architecture or major version is a separate configuration.
+These are **qualification targets**, not verified compatibility or an assertion about current image availability or vendor lifecycle. The NTC-03B2 Mainline-kernel pilot is limited to its recorded configuration. Choose supported, unchanged images already approved for the remaining isolated laboratory work. Record the exact point release and image provenance before testing; if an image differs, amend the matrix before running. A second architecture or major version is a separate configuration.
 
 | Target configuration | Why this initial target | Current status | Future decision |
 | --- | --- | --- | --- |
-| Ubuntu Server 24.04 LTS, x86-64, standard server image | Representative Ubuntu LTS and relevant to the Ubuntu 24.04 CI userspace; native VM tests the missing kernel and host-policy boundary. | Planned; no native VM evidence | Supported only after gates A–G pass for the recorded configuration. |
+| Ubuntu Server 24.04 LTS, x86-64, standard server image | Representative Ubuntu LTS and relevant to the Ubuntu 24.04 CI userspace; native VM tests the missing kernel and host-policy boundary. | NTC-03B2 functional smoke evidence on 24.04.4 with an unsigned Mainline kernel; standard image provenance and GA-kernel qualification unverified | Supported only after gates A–G pass for the recorded configuration. |
 | Red Hat Enterprise Linux 9, x86-64, standard server image | Representative enterprise Linux 9 with its normal SELinux configuration; entitlement and image access require separate approval. | Planned; no RHEL evidence | Same configuration-specific gates. |
 | Rocky Linux 9, x86-64, standard server image | Enterprise Linux 9 derivative tested independently for packaging, policy and kernel differences. | Planned; no Rocky evidence | Same configuration-specific gates. |
 | Other point releases, architectures, custom kernels, hardened images, containers, WSL and later major releases | Not represented by the three native VM targets. | Unknown compatibility; WSL/fixture results are partial evidence only | Propose a separate matrix row and repeat applicable gates. |
@@ -78,9 +135,9 @@ Keep a per-distribution gate sheet with `Pass`, `Fail`, or `Unknown/Unverified`,
 
 ## Future laboratory execution, evidence and cleanup
 
-Prefer existing authorized isolated VMs: one each for the three target rows, x86-64, with a standard server installation, normal distro security policy, ordinary test account and a selected `lo`/Ethernet interface. A provisional small VM class (two vCPU and 2–4 GiB RAM each) is sufficient to *plan* the inventory and one-shot tests, but benchmark comparability and capacity must be confirmed before execution; record actual allocation and background load. Three concurrent VMs would provisionally use six vCPU and 6–12 GiB RAM, plus host overhead. If all three interface configurations are available on all VMs, the minimum protocol calls for 54,000 measured invocations and 270 warmups; at an average of one or two seconds this is about 15 or 30 hours of serialized collector time, before setup, repeated workload windows and review. A full-size 8 KiB stdout capture on each measured run would approach 422 MiB before timing/trace logs; plan private storage and retention accordingly. These are arithmetic planning estimates, not measured usage or a cost quote. Prefer already funded lab capacity; obtain a VM-hour/storage estimate and explicit approval before any paid resource use. Require approved, provenance-known images. RHEL image access and subscription/entitlement must be arranged by the owner through approved channels; do not assume availability or bypass entitlement. Confirm image licensing and any hypervisor cost before provisioning. No images, VMs, packages, infrastructure or customer systems are accessed by NTC-03A.
+Prefer existing authorized isolated VMs: one each for the three target rows, x86-64, with a standard server installation, normal distro security policy, ordinary test account and a selected `lo`/Ethernet interface. A provisional small VM class (two vCPU and 2–4 GiB RAM each) is sufficient to *plan* the inventory and one-shot tests, but benchmark comparability and capacity must be confirmed before execution; record actual allocation and background load. Three concurrent VMs would provisionally use six vCPU and 6–12 GiB RAM, plus host overhead. If all three interface configurations are available on all VMs, the minimum protocol calls for 54,000 measured invocations and 270 warmups; at an average of one or two seconds this is about 15 or 30 hours of serialized collector time, before setup, repeated workload windows and review. A full-size 8 KiB stdout capture on each measured run would approach 422 MiB before timing/trace logs; plan private storage and retention accordingly. These are arithmetic planning estimates, not measured usage or a cost quote. Prefer already funded lab capacity; obtain a VM-hour/storage estimate and explicit approval before any paid resource use. Require approved, provenance-known images. RHEL image access and subscription/entitlement must be arranged by the owner through approved channels; do not assume availability or bypass entitlement. Confirm image licensing and any hypervisor cost before provisioning. This plan grants no access to further images, VMs, packages, infrastructure or customer systems.
 
-Separate authorizations are required to use or create VMs, obtain images or RHEL entitlement, install or use privileged tracing/measurement tooling, run native collection, export sanitized evidence, and later deploy or integrate anything. The future operator should copy only the reviewed collector and needed test materials through an approved path, record source blob/hash and VM snapshot or baseline, run the gates with an ordinary account, and store raw logs in a private lab location with restricted retention. Review and redact boot UUIDs, host/network identifiers, image references and policy logs before a scoped review package; include hashes, command line, time, exit code, environment, tool versions, expected/actual comparison and limitations. Do not place raw operational samples or credentials in Git.
+Separate authorizations are required for further use or creation of VMs, images or RHEL entitlement, privileged tracing/measurement tooling, native collection, export of sanitized evidence, and later deployment or integration. The future operator should copy only the reviewed collector and needed test materials through an approved path, record source blob/hash and VM snapshot or baseline, run the gates with an ordinary account, and store raw logs in a private lab location with restricted retention. Review and redact boot UUIDs, host/network identifiers, image references and policy logs before a scoped review package; include hashes, command line, time, exit code, environment, tool versions, expected/actual comparison and limitations. Do not place raw operational samples or credentials in Git.
 
 After an authorized run, stop any test observer, verify no collector descendants remain, remove only explicitly created temporary test artifacts from the isolated VMs, and restore an approved VM snapshot or dispose of test VMs according to the operator's procedure. Recheck that firewall, routing, interfaces, policy, mounts and package inventory match the recorded baseline. Record cleanup failures and costs. Native collection is read-only by design, but cleanup must not assume a VM is safe to reuse without these checks.
 
@@ -88,4 +145,7 @@ After an authorized run, stop any test observer, verify no collector descendants
 
 Kernel interface read latency and symlink races prevent an absolute duration bound; sequential counters are not an atomic snapshot. Same-index interface recreation, namespace changes, counter wrap/reset and wall-clock steps can escape NTC-01/NTC-02 qualification. A compromised endpoint can fabricate data. `operstate` is not independent health. No Zeek capture coverage, packet loss, wire traffic, Wazuh integration or production readiness follows from these gates. A test account's policy may differ from a later service account. The proposed performance limits may be unrealistic for four interfaces or a constrained VM. Do not convert an unmeasured metric into a pass.
 
-This proposal stops at independent maintainer and focused security review plus an owner authorization decision on the **future validation plan**. No validation harness, collector/evaluator change, package install, CI change, live test or milestone closure is included.
+The original proposal required independent maintainer and focused security
+review plus an owner authorization decision on the future validation plan.
+The separately reported NTC-03B2 smoke pilot above does not close the full
+qualification gates or authorize a larger campaign, integration or deployment.

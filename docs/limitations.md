@@ -1,5 +1,24 @@
 # Known limitations and work remaining
 
+**NTC-03B2 native functional smoke pilot (9 December 2026):** The operator
+reports 4/4 successful native calls on one Ubuntu 24.04.4 LTS VM with an
+unsigned Mainline 6.9.9 kernel. NTC-02 produced 16 qualified deltas from
+exactly one temporal pair, T03–T04, across two interfaces; the central
+validation wrapper independently checked their arithmetic and same boot
+identity. This establishes a narrow laboratory functional observation, not
+Ubuntu distribution support. The original image provenance was not independently
+verified. Four calls in separate windows do not provide statistical
+performance acceptance; reported maximum RSS is not calibrated aggregate
+process-tree memory. There is no execution authenticity guarantee, runtime
+syscall trace or complete no-network/no-write proof, packet capture
+completeness, loss measurement or Zeek reconciliation. Detailed postflight
+inventory and cleanup proof do not follow from the operator-supplied postflight
+observations: unchanged kernel, UID/GID, observed capabilities and AppArmor
+context; same observed interfaces; available sysfs/procfs; and no recorded
+monitor PID/PGID groups observed. The private evidence directory had mode 700
+and retained 33980 bytes; deletion was not reported. RHEL and Rocky Linux
+remain untested. See the [NTC-03A gate map](ntc-03a-enterprise-linux-validation.md).
+
 **NTC-02 offline source implementation (7 December 2026):** Counter deltas are
 conditional arithmetic observations, not proof of uninterrupted counter or
 interface continuity. Same-name and same-index ABA recreation, network
@@ -20,9 +39,10 @@ semantics; a stable pre/post index pair cannot exclude undetected ABA
 recreation. There is no counter-delta continuity, physical-wire proof,
 packet-loss estimate, capture-completeness or coverage percentage. The
 collector has no ingestion, authentication, deployment or installation.
-Utility availability, unprivileged access and impact on Ubuntu Server, RHEL
-and Rocky Linux remain unverified experimentally. Endpoint evidence can be
-spoofed on a compromised host. See the [schema](../blue-team/native-endpoint/schema-v1.md).
+One operator-supplied Ubuntu Mainline-kernel pilot observed utility
+availability and unprivileged access; standard Ubuntu GA, RHEL and Rocky
+qualification and operational impact remain unverified. Endpoint evidence
+can be spoofed on a compromised host. See the [schema](../blue-team/native-endpoint/schema-v1.md).
 
 The NTC-01 remediation bounds reads to 65 bytes and rejects non-regular
 attributes, including a FIFO fixture, before opening them. A file-type
