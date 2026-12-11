@@ -1,5 +1,55 @@
 # BlueGuard project state
 
+Native Endpoint Telemetry architecture documentation consolidation, 11 December
+2026: before edits, branch `feat/m4-wazuh-alert-contract` was at
+`8e8251f9dda14215372d514953de9b16149b1cfa`, with no tracked changes
+and pre-existing untracked `experiments/` and `review/` directories. The
+owner reports CI run `48365552170` successful on the prior baseline; this
+session has not verified its run output or treated it as validation of these
+edits. The [architecture decision](decisions.md) records independent POSIX
+Shell collection, proposed dedicated non-root systemd execution, private
+bounded NDJSON evidence, preferred Wazuh Agent Logcollector transport on enabled endpoints,
+unresolved Wazuh 4.14.4 central acquisition, and two customer-selectable
+deployment methods. The [roadmap](product/PRODUCT_ROADMAP.md) proposes
+NTC-03B3 Enterprise Linux compatibility, NTC-03B4 resource/operational
+assessment, NTC-04 systemd execution and bounded local logging, NTC-05 Wazuh
+transport, NTC-06 central acquisition/validation/persistence, NTC-07 Endpoint
+Assurance WebApp, and NTC-08 enterprise packaging/lifecycle responsibilities;
+exact package definitions and milestone allocation remain separate. [Product
+requirements](product/PRODUCT_REQUIREMENTS.md)
+record full collector lifecycle, common verified artifacts and controls for
+manual WebApp-guided installation and authorized enterprise connectors. Future
+central acquisition must bind the collector endpoint label to the named Wazuh
+Manager, Agent identity and authorized tenant/inventory; a self-declared
+`endpoint_id` and transport attribution alone do not prove source execution
+or counter correctness. The owner reports a temporary Proxmox storage
+constraint on new Rocky Linux provisioning; it was not independently
+checked here. NTC-03B3 and NTC-03B4 qualification remain required, and no
+Ubuntu Server, RHEL or Rocky Linux support claim follows from this direction.
+NTC-01/v1 and NTC-02/v1, the NTC-03B2 historical pilot, M5 and integrated M7
+status, and the absence of live source admission remain unchanged. No native
+run, Wazuh or infrastructure change, package installation, CI change or
+deployment was performed in the initial documentation session. Before this
+remediation, the current four-file diff matched
+`review/BlueGuard-NTC-architecture-review.diff` byte for byte: 17974 bytes,
+SHA-256 `886e636e412219b6b19d6d837b6abb8f958462eac70fbe1e39ed91f532856d56`.
+The owner-supplied independent review accepted the architecture and security
+direction for documentation refinement and identified F01 and O01–O03.
+The subsequent four-file remediation diff matched the independently reviewed
+`review/BlueGuard-NTC-architecture-final-review.diff` byte for byte before
+the owner-disposition edits: 22203 bytes, SHA-256
+`3c542af191d8dd1ba47c2ef55a5dc0180c5c56ba95622e0b76f402a24aac3b8a`.
+The owner reports a final independent **GO for documentation consolidation**
+with F01 and O01–O03 resolved, no functional changes and no premature
+qualification or integration claims. On 11 December the owner approved the
+proposed NTC-03B3 through NTC-08 responsibilities and authorized this scoped
+documentation consolidation. Exact milestone allocation, implementation
+sequence and operational execution still require separate approval. This
+review does not cover the later owner-disposition wording or establish a
+native run, deployment or any M5/M7 gate closure. NTC-03B3 and NTC-03B4
+remain open. The NTC-03B2 ordinary-UID pilot did not validate a dedicated
+service account or systemd unit.
+
 NTC-03B2 native functional smoke pilot, 9 December 2026: at documentation
 review, HEAD was `37e50ab0e6d0aa41ccfd3f6e4d1b57a3673418b0` on
 `feat/m4-wazuh-alert-contract`; the tracked tree was clean before these edits.

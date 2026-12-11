@@ -40,6 +40,23 @@ M5.1–M5.3 or N-08, authorize Manager access, or change Alpha requirements.
 | F-17 | MVP | Retain and query historical telemetry anomalies with source, time window, reason, and resolution context under the documented retention policy. |
 | F-18 | MVP | Distinguish security alerts from telemetry operational incidents in API, workflow, notifications, and reporting. An outage must not be relabeled as a security detection. |
 
+### Native Endpoint Telemetry deployment requirements (agreed direction, 11 December 2026)
+
+These requirements are for a future product design; neither installation
+method nor endpoint telemetry reception is implemented or qualified. The
+[architecture decision](../decisions.md) records the separate collection,
+management and transport boundaries. Milestone allocation and implementation
+sequence require separate roadmap approval.
+
+| ID | Agreed requirement | Acceptance to define and verify later |
+| --- | --- | --- |
+| NET-D01 | Let the customer choose manual installation guided by the BlueGuard WebApp or automatic deployment through authorized enterprise connectors. | Both paths use the same versioned collector artifacts, package integrity and security controls; record the chosen method and artifact version. |
+| NET-D02 | Prefer native DEB/RPM packages and appropriate signature and integrity verification. | Define trusted signing, package provenance, supported distributions, upgrade and rollback procedures, then validate each target configuration. |
+| NET-D03 | Separate the management plane from the telemetry plane. Automatic deployment may not rely on arbitrary privileged remote commands or unrestricted SSH credentials held by the telemetry backend. | Define authentication, RBAC, tenant isolation, approvals, audit logging, scoped credentials, controlled upgrades and rollback for each connector. |
+| NET-D04 | Distinguish deployment completion from verified telemetry reception. | Record package/connector outcome separately from a later attributable NTC sample received and validated through the chosen transport and central acquisition path. |
+| NET-D05 | Manage the collector's full lifecycle through either deployment path: installation, configuration, installed-version verification, controlled upgrades, rollback and clean uninstallation. | Both paths verify the same versioned artifacts, signatures or integrity evidence, authorization and security controls at every applicable step; record outcome and failure states separately from telemetry reception. |
+| NET-D06 | Validate the binding among the native collector endpoint label, named Wazuh Manager instance, Wazuh Agent identity, and authorized tenant and endpoint inventory before attributing a received sample. | Reject or mark uncertain a self-declared payload identity without independent binding evidence; define enrollment, Wazuh Agent re-enrollment, reassignment, revocation and replay handling. Transport attribution does not prove collector execution, sample authenticity or counter correctness. |
+
 ## Proposed data contracts
 
 **New alert envelope v1:** schema version; stable BlueGuard ID; source system and instance; original event ID and rule ID; event time, source ingestion time when available, acquisition time, and publication time in UTC; original severity and separately normalized severity; confidence or candidate classification; source identity (agent ID and/or sensor ID); optional network endpoints; bounded human-readable summary; provenance (`imported`, `synthetic`, or `replayed_fixture`); and a source reference. Imported-feed responses accept only `imported` events; test/replay responses identify fixtures explicitly. The existing rc4 synthetic `Alert` contract remains unchanged. Unknown values remain absent or explicitly unknown. Telemetry quality is a separate assessment linked by source and time, never folded into severity or confidence.

@@ -1,5 +1,109 @@
 # Architecture decisions
 
+## Native Endpoint Telemetry execution, transport and deployment direction (11 December 2026)
+
+**Status:** owner-approved architecture and product direction for documentation
+consolidation at `8e8251f9dda14215372d514953de9b16149b1cfa`. This records design
+choices, not implemented services, Wazuh 4.14.4 compatibility, an admitted
+source or permission for endpoint deployment. The existing [NTC-01/v1
+schema](../blue-team/native-endpoint/schema-v1.md) and [NTC-02/v1 evaluation
+contract](../blue-team/native-endpoint/ntc-02-contract.md) remain unchanged.
+
+**Collection and execution.** Keep the one-shot POSIX Shell NTC-01 collector
+independent of Wazuh and its Command Module. It reads native Linux kernel
+interfaces. The operator-reported NTC-03B2 pilot recorded successful
+execution by an ordinary UID 1000 account with zero effective capabilities;
+it did not test a dedicated service account or systemd unit. Future
+deployment will run collection as a dedicated non-root service account.
+Ordinary collection must require no
+additional endpoint language runtime such as Python, Node.js or Java; zero
+additional collection packages remain the initial target. A future systemd
+service and timer will own periodic invocation, isolation, least privilege,
+resource limits, timeouts, operational logging and controlled start, stop and
+upgrades. A timer does not make collection a
+continuous stream, and a service timeout cannot guarantee interruption of
+uninterruptible kernel I/O. Specific systemd hardening directives and their
+interaction with sysfs, procfs, local writes and security policy require
+separate Ubuntu Server, RHEL and Rocky Linux validation before adoption.
+
+**Local evidence and transport.** Prefer structured newline-delimited JSON
+for local observations without changing the collector's one-object
+NTC-01/v1 output. A later wrapper or service design must define private file
+ownership and permissions, bounded retention, rotation, atomic or recoverable
+record writes, handling of partial writes, and explicit behavior on disk
+exhaustion. This bounded local logging belongs with the proposed NTC-04
+systemd execution work. No logging or forwarding implementation is selected
+here. On Wazuh-enabled endpoints, prefer the existing Wazuh Agent
+Logcollector to read the local evidence over a proprietary BlueGuard sender.
+Collection must continue to have a separate lifecycle and failure boundary from the
+agent. Other transport adapters remain possible. Wazuh remote command
+execution and Active Response are not the default execution or deployment
+mechanisms. The endpoint log, agent transport, Manager processing and
+BlueGuard central acquisition are distinct trust boundaries.
+
+**Central acquisition is unresolved.** A raw record read by Logcollector is
+not proof that Wazuh decoded its JSON, generated an alert, archived it,
+indexed it, or made it available to BlueGuard. In particular, do not assume
+that every collected NTC event appears in `alerts.json` or enable global
+`logall_json` as an automatic remedy. Before selecting a central route,
+qualify Wazuh 4.14.4 JSON decoder behavior for NTC-01's array of interface
+objects; exact original evidence and uint64 decimal-string preservation;
+event size and transport limits; event identity and ordering; missing and
+duplicate observations; agent buffering, delivery, rotation and restart
+behavior; and acquisition without unnecessary security alerts. Measure
+storage and indexing overhead and assess the shared Wazuh failure domain.
+Define what each central progress measure proves and how NTC-02 receives
+two valid, attributable samples. None of these properties is verified by
+the existing NTC-03B2 pilot or synthetic tests.
+
+**Endpoint identity binding is unresolved.** A future central receiver must
+validate the relationship among the native collector's endpoint label, the
+named Wazuh Manager instance, the Wazuh Agent identity, and the authorized
+tenant and endpoint inventory. The payload's self-declared `endpoint_id` is
+not sufficient source identity evidence. Define identity enrollment,
+rotation, Wazuh Agent re-enrollment, reassignment, revocation and replay
+handling before admission; preserve evidence for ambiguous or conflicting attribution.
+Manager or agent transport attribution alone does not prove that the
+collector executed, that a sample is authentic, or that its counters are
+correct. The binding mechanism and trust assumptions require security review.
+
+**Customer deployment.** Support two customer-selectable methods: manual
+installation guided by the BlueGuard WebApp, and automatic deployment through
+authorized enterprise deployment connectors. Both must deliver the same
+versioned collector artifacts, integrity and security controls. Native
+DEB/RPM packages with suitable signature and integrity verification are the
+preferred packaging direction, subject to distribution and signing design.
+The management plane must be separate from the telemetry plane. Automatic
+deployment must not give the telemetry backend unrestricted SSH credentials
+or arbitrary privileged remote-command ability. The later design must define
+authentication, RBAC, tenant isolation, approvals, audit logs, scoped
+credentials, controlled upgrades and rollback. Package or connector success
+is deployment completion, not verified telemetry reception; reception needs
+an independently observed, attributable result. Both paths must cover
+installation, configuration, installed-version verification, controlled
+upgrades, rollback and clean uninstallation under the same artifact
+verification and security requirements.
+
+| Alternative | Decision and tradeoff |
+| --- | --- |
+| Wazuh Command Module vs independent systemd execution | Choose systemd for Wazuh-independent collection, least-privilege service identity and portable host lifecycle. It needs separately validated units, hardening, scheduling and operations; Command Module could reuse an installed agent but couples execution and privilege to Wazuh and enlarges the agent failure and control boundary. |
+| Proprietary sender vs Wazuh Agent Logcollector | Prefer Logcollector on Wazuh-enabled hosts to reuse an existing transport and avoid a second sender to secure, maintain and support. This shares Wazuh buffering and availability limits and leaves central decoding/acquisition unproved. An adapter interface preserves non-Wazuh portability and a later alternative if qualification fails. |
+| Manual install vs enterprise deployment connector | Offer both using one signed, versioned package set. Manual installation reduces initial connector and credential complexity but needs customer operator effort and clear verification steps. Connectors can scale controlled rollout and commercial operations but add RBAC, approval, tenant, credential, audit and rollback obligations. Neither path bypasses endpoint qualification or telemetry reception checks. |
+
+**Planning boundary.** The proposed mapping retains NTC-03B3 for Enterprise
+Linux compatibility and NTC-03B4 for resource and operational assessment.
+NTC-04 covers systemd execution, hardening and bounded local logging;
+NTC-05 Wazuh transport; NTC-06 central acquisition, validation and
+persistence; NTC-07 the Endpoint Assurance WebApp; and NTC-08 enterprise
+packaging and collector lifecycle management. The owner approved these
+responsibilities for the [roadmap](product/PRODUCT_ROADMAP.md) on 11 December
+2026. Individual packages may be divided into atomic tasks; exact milestone
+allocation, implementation sequence and operational execution require
+separate approval. M5, integrated M7, NTC-03B3 and NTC-03B4 remain open,
+and no live source is admitted. The owner reports that a
+Proxmox storage limitation temporarily blocks new Rocky Linux provisioning;
+this is a planning input, not a freshly verified infrastructure state.
+
 ## NTC-03B1 isolated synthetic harness decision (9 December 2026)
 
 **Status:** local offline review candidate at baseline `0fc3732185377b90b2bb78b9945968675a0042c1`.

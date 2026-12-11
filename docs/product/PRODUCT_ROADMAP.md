@@ -1,6 +1,6 @@
 # Product roadmap
 
-Status: **proposed product roadmap**, updated 2 December 2026 for the M5.1 Source Connector direction. M0 and M1 are historical work labels; M2 product definition is complete per the project owner. M3 has a conditional offline-development disposition at implementation baseline `a2fee23`, with M3 documentation closeout committed at `906f04c` and CI run #8 reported successful by the owner. The M4 offline implementation is committed at `4da1fef`; the owner formally closed M4 on 30 November 2026. Read-only GitHub Actions API inspection verified successful run and step conclusions for CI #9 at `4da1fef` and CI #10 at M4 documentation closeout `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. M5.1 remains open, and M5–M9 remain future gates. A milestone is complete only with attributable evidence; a plan or source presence is insufficient. A milestone closure decision does not establish a live integration or deployment. See [MVP Scope](MVP_SCOPE.md) and [project state](../PROJECT_STATE.md).
+Status: **proposed product roadmap**, updated 11 December 2026 for Native Endpoint Telemetry planning; the M5.1 Source Connector direction was updated 2 December 2026. M0 and M1 are historical work labels; M2 product definition is complete per the project owner. M3 has a conditional offline-development disposition at implementation baseline `a2fee23`, with M3 documentation closeout committed at `906f04c` and CI run #8 reported successful by the owner. The M4 offline implementation is committed at `4da1fef`; the owner formally closed M4 on 30 November 2026. Read-only GitHub Actions API inspection verified successful run and step conclusions for CI #9 at `4da1fef` and CI #10 at M4 documentation closeout `174e345`; exact test counts remain owner-reported because job logs returned HTTP 403. M5.1 remains open, and M5–M9 remain future gates. A milestone is complete only with attributable evidence; a plan or source presence is insufficient. A milestone closure decision does not establish a live integration or deployment. See [MVP Scope](MVP_SCOPE.md) and [project state](../PROJECT_STATE.md).
 
 | Milestone | Scope and prerequisites | Measurable acceptance and required evidence | Security review and rollback |
 | --- | --- | --- | --- |
@@ -16,6 +16,37 @@ Status: **proposed product roadmap**, updated 2 December 2026 for the M5.1 Sourc
 | **M9 Private Beta** | **Separately authorized** single-tenant customer pilot; requires M8 gate and legal/product approval before third-party deployment or distribution. | Record pilot scope, operator access, monitoring, incident/support process, acceptance results, limitations, and exit criteria. Compare investigation effort and telemetry failure detection time with actual customer baselines using targets agreed before evaluation; report methods and results. No general-availability claim. | Review exposure, data handling, and response ownership. Revoke pilot access and follow tested rollback/retention procedures. |
 
 M4 local evidence on 30 November 2026: 141 application tests with 87 subtests, 41 host tests, and 59 Zeek tests passed offline; the Zeek run is separate from CI #9. The reference model and API have no configured source by default, live acquisition, durable publication/recovery, or UI. The imported-alert UI remains required within the Technical Alpha roadmap and must be completed before dependent M6/M7 experience claims. P-01, P-02 and the initial offline portions of P-04, P-05 and P-06 have scoped dispositions; P-03 remains a candidate pending M5 validation. P-07–P-09 remain open.
+
+### Native Endpoint Telemetry planning alignment (11 December 2026)
+
+The [Native Endpoint Telemetry decision](../decisions.md) records an
+owner-agreed design direction, not a closed milestone or an integrated
+source. NTC-01 and NTC-02 contracts and the NTC-03A validation gates remain
+in force. The operator-reported NTC-03B2 pilot recorded ordinary non-root
+execution in one configuration; dedicated service-account and systemd execution
+remain planned. The owner reports a temporary Proxmox storage constraint on
+new Rocky Linux provisioning. Resume that target only
+after a separately authorized environment change; do not infer a Rocky
+qualification from another distribution.
+
+| Proposed work package | Direction to refine in a separately approved roadmap |
+| --- | --- |
+| NTC-03B3 | Complete Enterprise Linux compatibility qualification for the recorded Ubuntu Server, RHEL and Rocky Linux configurations before claiming support. |
+| NTC-03B4 | Complete calibrated resource and operational assessment, including approved workload, metrics, thresholds and failure behavior. |
+| NTC-04 | Define and validate a dedicated non-root systemd service and timer for periodic collection, hardening, limits and bounded private NDJSON logging, including retention, rotation, partial writes and disk exhaustion. |
+| NTC-05 | Qualify Wazuh Agent Logcollector transport on enabled endpoints while preserving collector independence and alternative adapters; assess buffering, delivery, rotation and restart behavior. |
+| NTC-06 | Qualify Wazuh 4.14.4 decoding and central telemetry acquisition, validation and persistence; bind endpoint, Manager, Agent and authorized tenant/inventory identities, and assess event fidelity, ordering, gaps and duplicates. |
+| NTC-07 | Design the Endpoint Assurance WebApp around attributable observations, explicit uncertainty and separate collection, transport and acquisition states; do not infer authenticity or counter correctness from transport attribution. |
+| NTC-08 | Specify enterprise DEB/RPM packaging and collector lifecycle management for both manual WebApp-guided onboarding and authorized automatic deployment, including install, configure, version verification, upgrade, rollback and clean uninstall. |
+
+The owner approved these work-package responsibilities on 11 December 2026
+as a roadmap proposal, not an implementation schedule. Each package may be
+divided into atomic tasks. Exact milestone allocation, implementation
+sequence and operational execution require separate approval. Manual and
+automatic deployment are agreed [product requirements](PRODUCT_REQUIREMENTS.md), with
+customer selection and the same security controls. They do not close M5 or
+the integrated M7 gate, close NTC-03B3 or NTC-03B4, replace M5.1–M5.3 or
+N-08, or admit a live source.
 
 ## Decisions to settle before implementation
 
