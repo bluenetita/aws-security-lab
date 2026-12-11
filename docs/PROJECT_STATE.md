@@ -1,5 +1,58 @@
 # BlueGuard project state
 
+PRODUCT-UX documentation consolidation, 11 December 2026: at preflight,
+`feat/m4-wazuh-alert-contract` was at
+`5a40fee23b218a4524cb95b2ad257a919b95dc1c`, with no tracked changes
+and pre-existing untracked `experiments/` and `review/` directories. The
+reviewed [Endpoint Assurance UX specification](product/ENDPOINT_ASSURANCE_UX.md)
+matched the owner-provided 30,885-byte, 390-line SHA-256
+`a9894cbdf40393611b80c21678c3c7e8fbf465f53b1ee8f6f406f4598bfea213`
+before the review-status disposition. The owner reports an independent **GO
+for documentation consolidation**: F06–F08 and O01–O05 are addressed,
+EA-01–EA-12 traceability is present, the four visual digests match, and no
+blocking finding remains within that review scope. This is approval of a
+design reference, not implementation, experimental qualification or source
+admission. PRODUCT-BENCHMARK-01 and PRODUCT-UX-01 through PRODUCT-UX-04
+design preparation are reported complete; the original PRODUCT-UX-01 report
+was not locally inspected. F01–F05 came from the PRODUCT-UX-04 visual design
+review. The specification's final status wording was added after the
+independent review without changing its functional requirements.
+
+The four original PRODUCT-UX-03 concepts remain private visual references,
+not tracked assets or implemented capabilities: `BlueGuard-Assurance-Overview.png`
+SHA-256 `bfeed5fc025a1be3783f1268fa320606ef253b8d0014cc4b19a4ae416a2ec2af`;
+`BlueGuard-Endpoint-Inventory.png`
+`d68146484204fe2bfdf28e53177bbb65e2366e00053909ff65382fe354349f20`;
+`BlueGuard-Endpoint-Detail.png`
+`29149ceeb0bb1d1ae944581e15c36fcd4190aaa9f5c5544a055df1c0ee2c4774`;
+and `BlueGuard-Evidence-Explorer.png`
+`e7629a6b8c6a09d2203406288227bfce939a8797a61ecb480b81b0426303b24a`.
+The minimal future NTC-07 candidate is a private read-only Assurance Overview,
+Endpoint Inventory, Endpoint Detail and Evidence Explorer with scoped counts,
+bounded evidence drill-down, distinct assessment/data states, explicit Unknown,
+an attributable bounded timeline and a qualified read-only Connector Health
+breakdown. Expected-source history and administrative Collector Management
+remain later product work with separate authorization and security gates.
+
+The owner-approved offline synthetic Wazuh preparation package
+`BlueGuard-NTC-WAZUH-FEASIBILITY-03-PREP-20261211-5a40fee-v2-F01-remediated.zip`
+remains private and untracked; its locally calculated SHA-256 is
+`fc0376f081080e2bb42ec5e747ea67892b2aba91f1b1d278c94148533f502b3f`.
+Its embedded report records an independently reported archive CRC PASS,
+22/22 original manifest entries, 15/15 record integrity/framing checks,
+11/11 NTC-02 cases and 62/62 qualified deltas; the F01 payload-hash
+clarification is recorded as a later local remediation. These are
+package/owner-reported offline synthetic results, not a local rerun or Wazuh
+transport, decoder or acquisition qualification. The owner-reported Proxmox
+storage constraint and operational authorization blocker remain unresolved;
+storage recovery has not been verified. The next proposed experimental
+activity is NTC-WAZUH-FEASIBILITY-03, subject to infrastructure revalidation
+and explicit authorization. NTC-03B3, NTC-03B4, NTC-04 through NTC-06,
+NTC-08, M5, M6, integrated M7, N-08 crash recovery, security/customer
+access and source-admission gates remain open. No Proxmox, Wazuh, AWS,
+endpoint or deployment operation, or CI result for this consolidation, is
+established by this documentation record.
+
 Native Endpoint Telemetry architecture documentation consolidation, 11 December
 2026: before edits, branch `feat/m4-wazuh-alert-contract` was at
 `8e8251f9dda14215372d514953de9b16149b1cfa`, with no tracked changes
