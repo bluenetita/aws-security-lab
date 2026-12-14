@@ -1,5 +1,45 @@
 # BlueGuard project state
 
+NTC-WAZUH-FEASIBILITY-03 documentation consolidation, 14 December 2026:
+at preflight, `feat/m4-wazuh-alert-contract` was at
+`1b1eb6dbddbc0d87d2678e0f6b4ffb00345e40f1`, with no tracked changes,
+205 source-manifest entries and the pre-existing untracked `experiments/` and
+`review/` directories. The private transport evidence, central validation
+report and exact one-off observer source matched their owner-specified
+SHA-256 digests. The [sanitized experimental report](ntc-wazuh-feasibility-03.md)
+records the evidence provenance and limits without admitting private records.
+The observed disposition is `PASS_OBSERVED_WINDOW` for two approved synthetic
+NTC-01/v1 records through the existing Wazuh Agent/Manager laboratory path:
+two exact 694-byte received payloads, expected Agent attribution, zero
+duplicates and zero dedicated alerts observed in 60.054 seconds. Offline
+NTC-02 evaluation returned an eligible pair, `complete` status, eight
+qualified decimal-string deltas, unknown continuity and null rates. The prior
+local non-root native endpoint suite passed 53/53 tests in 33.237 seconds;
+this documentation session did not rerun it.
+
+The exact observer source was locally inspected and its intentional one-byte
+baseline boundary probe was reproduced twice with temporary files. Archive
+and alert `bytes_read` each equal window bytes plus that probe; F01 has zero
+residual accounting discrepancy. Separately, the operator reports a Wazuh
+4.14.4 `wazuh-logtest` sandbox display of the `interfaces` array as
+Python-like text, plus an existing level-zero `Json alerts` rule under the
+`zeek` group that indicated no generated alert for either record. The
+underlying rule definition, native decoded array type and downstream
+classification were not independently verified. The operator reports that
+the original Agent configuration was restored, connectivity recovered and
+no new dependencies were installed; these are not fresh local operational
+checks. The smoke used existing laboratory resources and a temporary source
+before NTC-04 logging and fully qualified isolated infrastructure; laboratory
+isolation and retention authorization remain unverified. Transport
+attribution does not authenticate collector execution or formally bind
+endpoint identity. No general delivery/exactly-once, capture completeness,
+rate, full transport/acquisition or production claim follows. Source
+admission remains unauthorized; NTC-03B3/B4, NTC-04 through NTC-08, M5, M6
+and integrated M7 remain open. The next proposed experimental activity is
+NTC-03B3 Enterprise Linux qualification, subject to authorization. The owner
+directs `local-btrfs` storage and RAW disk format for any new laboratory VMs;
+no VM or infrastructure change was made here.
+
 PRODUCT-UX documentation consolidation, 11 December 2026: at preflight,
 `feat/m4-wazuh-alert-contract` was at
 `5a40fee23b218a4524cb95b2ad257a919b95dc1c`, with no tracked changes
@@ -45,8 +85,9 @@ clarification is recorded as a later local remediation. These are
 package/owner-reported offline synthetic results, not a local rerun or Wazuh
 transport, decoder or acquisition qualification. The owner-reported Proxmox
 storage constraint and operational authorization blocker remain unresolved;
-storage recovery has not been verified. The next proposed experimental
-activity is NTC-WAZUH-FEASIBILITY-03, subject to infrastructure revalidation
+storage recovery has not been verified. At that preparation point, the next
+proposed experimental activity was NTC-WAZUH-FEASIBILITY-03, subject to
+infrastructure revalidation
 and explicit authorization. NTC-03B3, NTC-03B4, NTC-04 through NTC-06,
 NTC-08, M5, M6, integrated M7, N-08 crash recovery, security/customer
 access and source-admission gates remain open. No Proxmox, Wazuh, AWS,
