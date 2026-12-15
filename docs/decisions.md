@@ -1,5 +1,60 @@
 # Architecture decisions
 
+## NTC-03B4 R2 targeted parser and outcome remediation (15 December 2026)
+
+**Status:** local offline review candidate. The owner reports an independent
+R1 re-review of the archive with 21/21 internal manifest checks and 18/18
+focused tests; the reviewer found three additional edge cases, F07–F09.
+Accept any nonzero 128-bit lowercase hexadecimal invocation token, including
+leading zero. Bound JSON integer conversion before Python's global decimal
+limit can raise an uncaught error. For the current synthetic single-main-process
+model, pair signal results with `ExecMainCode=2`, core-dump results with
+`ExecMainCode=3`, and require Linux signal numbers 1–64 for both; preserve
+distinct timeout and other failure results. These are consistency checks on
+mock evidence, not authentication or a general systemd lifecycle model. The
+fixture-only architecture and R1 security boundaries remain unchanged.
+
+## NTC-03B4 R1 offline accounting remediation (15 December 2026)
+
+**Status:** local review candidate following the owner-reported independent
+F01–F06 review of the first fixture-only implementation. Preserve the separate
+laboratory module and absent native backend. Split synthetic running identity
+from retained final accounting: require an exact dedicated running cgroup and
+the same synthetic invocation token in both phases, while permitting an empty
+final `ControlGroup` only with a consistent terminal unit state. The original
+Ubuntu and Rocky sleep probes reported empty final groups and retained CPU,
+memory and timestamps; the fixtures' running cgroup, PID and invocation tokens
+are modeling assumptions, not newly observed probe evidence.
+
+Use a bounded regular-file reader for fixtures, manifest and artifacts, with
+pre-read type/size checks and cap-plus-one detection. Validate exact metadata
+types and lifecycle relationships. The CI path filter and native test-module
+gate now cover this module. This strengthens offline evidence consistency but
+does not authenticate execution, prove process-tree containment, enforce a
+real deadline, or qualify NTC-01 performance. The alternative of assuming a
+nonempty final group was rejected because it discarded both reported final
+accounting sets. See the [R1 contract](../tools/ntc03b4/README.md).
+
+## NTC-03B4 offline measurement architecture (15 December 2026)
+
+**Status:** local offline implementation candidate at `7a737daca8bb8ac58446ce82003ee146ac39774a`.
+Use a separate fixture-only laboratory harness and strict central validator.
+For a future separately authorized pilot, the primary measurement candidate is
+a transient non-root systemd user service with a dedicated cgroup v2 while the
+supervisor remains outside that cgroup. The Ubuntu and Rocky capability probes
+were operator-reported synthetic sleep runs, not NTC-01 benchmarks. No native
+backend is enabled by this implementation.
+
+The choice retains raw cgroup CPU nanoseconds, charged memory bytes and
+monotonic main-process timestamps. Missing accounting stays unavailable.
+Charged memory cannot replace the NTC-03A aggregate process-tree RSS proposal
+without owner-approved metric and threshold revision. An alternative external
+`time` wrapper may report a child's maximum RSS instead of concurrent tree
+memory; process polling can miss short-lived children and add observer cost.
+The cgroup candidate improves attribution but depends on per-distribution
+systemd behavior, user-manager policy, accounting availability and cleanup
+verification. See the [offline harness contract](../tools/ntc03b4/README.md).
+
 ## Native Endpoint Telemetry execution, transport and deployment direction (11 December 2026)
 
 **Status:** owner-approved architecture and product direction for documentation

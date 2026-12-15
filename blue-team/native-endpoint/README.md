@@ -16,6 +16,11 @@ The [NTC-03B1 offline harness](../../tools/ntc03b1/README.md) is separate
 development tooling. It uses synthetic fixture roots and adds no endpoint
 runtime dependency or native distribution validation.
 
+The [NTC-03B4 offline measurement harness](../../tools/ntc03b4/README.md)
+validates synthetic systemd accounting evidence with a mock lifecycle. It
+does not run NTC-01 or systemd, add an endpoint dependency, or close the
+NTC-03A operational impact and security gates.
+
 The [NTC-03A enterprise Linux validation plan](../../docs/ntc-03a-enterprise-linux-validation.md)
 defines native VM, security and resource gates for Ubuntu Server, RHEL and
 Rocky Linux. The limited NTC-03B2 pilot does not close those gates;

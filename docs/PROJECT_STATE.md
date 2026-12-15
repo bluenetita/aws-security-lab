@@ -1,5 +1,109 @@
 # BlueGuard project state
 
+NTC-03B4-02 R2 independent review and consolidation approval, 15 December
+2026: the owner identifies review archive
+`BlueGuard-NTC03B4-02R2-Review-20261215-7a737da.zip`, SHA-256
+`c26f44c19cf01d0ee5540e9a01695c53b1a66dd5e1910e6108e5d0f1841b43a8`,
+93,058 bytes. Fresh local read-only verification matched that size and digest,
+all 13 internal SHA-256 entries, all 11 reviewed source files against the
+working tree, and the complete tracked diff against baseline
+`7a737daca8bb8ac58446ce82003ee146ac39774a`. The owner reports an
+independent **APPROVED for offline harness consolidation** decision: 23/23
+focused tests on Linux Python 3.13.5 as UID 1000 with zero effective and
+permitted capabilities, shell syntax, 44 additional invocation cases, eight
+JSON integer boundary cases, four CLI rejection checks, 6,144 synthetic
+outcome combinations, and exact Ubuntu/Rocky fixture accounting passed. The
+reviewer reports F07–F09 resolved and R1 protections preserved; it did not
+rerun the complete 76-test native endpoint suite. These independent test and
+approval results are owner-reported, distinct from local validation below.
+Approval is limited to this fixture-only offline harness. It does not close
+Gate D, Gate E, formal distribution qualification, direct RHEL validation,
+M5 or integrated M7. Git and CI outcomes are not part of this pre-consolidation
+source snapshot.
+
+NTC-03B4-02R2 targeted offline remediation, 15 December 2026: baseline remains
+`feat/m4-wazuh-alert-contract` at
+`7a737daca8bb8ac58446ce82003ee146ac39774a`; the R1 candidate and
+pre-existing untracked private material remain in place. The owner reports an
+independent R1 re-review of ZIP SHA-256
+`f145232b4371ff7249d96daa05b9c888c988a4d005878b1986075326a8d5e32b`:
+21/21 internal manifest checks, 18/18 focused tests on Linux Python 3.13.5
+under UID 1000 with no effective or permitted capabilities, matching NTC-01/02
+source hashes, shell syntax and four tracked diff target blobs, and successful
+Ubuntu/Rocky synthetic fixtures. The reviewer found F07 medium and F08/F09
+low; the full prior 71-test suite was not independently rerun. These are
+owner-provided independent review results, not a local rerun of that archive.
+
+R2 accepts every nonzero 32-character lowercase hexadecimal invocation token,
+including leading-zero identifiers; bounds JSON integer conversion without
+changing Python's global safety limit; and validates normal exit, signal and
+core-dump code/status combinations for the synthetic single-main-process
+model, including Linux signal numbers 1–64. Tests cover both fixture variants,
+integer boundaries, controlled CLI errors and evidence creation, and signal
+outcomes. The fixture-only architecture, prior F01–F06 protections, and absence
+of a real systemd backend remain. Local WSL Python validation passed 23/23
+focused NTC-03B4 tests in 0.930 seconds and 76/76 complete native endpoint
+tests in 36.036 seconds, with no failures, errors or skips. POSIX shell syntax,
+`git diff --check`, and the 207-entry indexed source manifest check passed.
+The indexed manifest covers committed baseline blobs, not unstaged R2 files.
+The workflow file has LF index and working-tree bytes; `.gitattributes` sets
+`text=auto` but no explicit YAML `.yml` ending, explaining Git's CRLF warning
+without an R2 workflow formatting change. These checks are offline repository
+validation, not distribution or live collection qualification. Gate D, Gate E,
+formal distribution qualification, direct RHEL validation, M5 and integrated
+M7 remain open; charged cgroup memory cannot replace the proposed aggregate
+process-tree RSS target without owner approval. No staging, live collection,
+unit creation, deployment or Git publication occurred.
+
+NTC-03B4-02R1 offline review remediation, 15 December 2026: baseline remains
+`feat/m4-wazuh-alert-contract` at
+`7a737daca8bb8ac58446ce82003ee146ac39774a` with the original NTC-03B4
+working-tree changes and pre-existing untracked `experiments/` and `review/`
+preserved. The prior review ZIP SHA-256 matched the owner-specified
+`a1c49904eb13826e010f2e74f2148af2df44b0d4658150a5040d5f9fdc853833`.
+The owner reports an independent review with F01 high, F02–F04 medium and
+F05–F06 low findings; its 10 focused tests, 12 additional output-boundary
+checks and 16 sentinel checks are reviewer-reported, not locally reproduced
+from that review environment. R1 now models synthetic running identity
+separately from the operator-observed empty final `ControlGroup`, retains the
+reported Ubuntu/Rocky accounting integers, bounds reads of fixtures and all
+evidence files, checks manifest file type/permissions, validates exact metadata
+types and lifecycle consistency, and scopes CI triggers/module inclusion to
+NTC-03B4. No real systemd adapter or unit was added.
+
+Local WSL UID 1000 validation: 18/18 focused NTC-03B4 tests passed in 0.527
+seconds, then the full native endpoint suite passed 71/71 in 35.522 seconds,
+with zero failures, errors or skips and no warnings observed in output. The
+full suite uses the existing NTC-01 fixture tests; it did not access native
+endpoint telemetry. A preceding 17-test focused run had one test-instrumentation
+failure, corrected before the final passes. The 207-entry indexed source
+manifest remains the baseline check and does not cover unstaged R1 changes.
+Gate D, Gate E, formal distribution qualification, direct RHEL validation,
+M5 and integrated M7 remain open. Charged cgroup memory still cannot replace
+the proposed aggregate process-tree RSS target without owner approval. No
+staging, deployment or live calibration occurred.
+
+NTC-03B4 offline measurement harness implementation, 15 December 2026:
+preflight branch `feat/m4-wazuh-alert-contract` matched
+`7a737daca8bb8ac58446ce82003ee146ac39774a`; the tracked tree and index
+were clean, pre-existing untracked `experiments/` and `review/` were preserved,
+and the 207-entry indexed source manifest passed its check. The new
+[fixture-only harness](../tools/ntc03b4/README.md) parses final systemd
+accounting properties, stores separately bounded private artifacts, validates
+evidence centrally, and summarizes successful available metrics while retaining
+failure and unavailability counts. Its Ubuntu and Rocky synthetic fixtures
+encode operator-reported transient sleep-unit capability observations, not
+NTC-01 performance benchmarks or independent native reproduction. A real
+systemd backend is absent. NTC-01, NTC-02 and NTC-03B1 are unchanged. This
+local implementation is a review candidate; no staging, deployment, live
+collection or systemd unit creation occurred. NTC-03A Gate E and Gate D,
+RHEL direct validation, M5 and integrated M7 remain open. Charged cgroup
+memory is not the proposed aggregate process-tree RSS acceptance metric. The
+new offline tests passed 10/10 under WSL Python 3.12.3, and the full native
+endpoint regression passed 63/63 (the prior 53 plus 10) in 35.235 seconds,
+with zero failures, errors or skips. This is repository-local offline
+validation, not a VM execution or gate decision.
+
 NTC-03B3 Rocky Linux functional smoke documentation preparation, 15 December
 2026: baseline `feat/m4-wazuh-alert-contract` at
 `e5f6b3cc441fb0df0fb48d3734dc1075251aa120` had a clean tracked tree and

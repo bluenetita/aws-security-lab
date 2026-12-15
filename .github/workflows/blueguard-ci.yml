@@ -10,6 +10,7 @@ on:
       - 'tests/host_pipeline/**'
       - 'blue-team/native-endpoint/**'
       - 'tests/native_endpoint/**'
+      - 'tools/ntc03b4/**'
       - '.github/workflows/blueguard-ci.yml'
       - 'scripts/source_manifest.py'
       - 'MANIFEST.sha256'
@@ -22,6 +23,7 @@ on:
       - 'tests/host_pipeline/**'
       - 'blue-team/native-endpoint/**'
       - 'tests/native_endpoint/**'
+      - 'tools/ntc03b4/**'
       - '.github/workflows/blueguard-ci.yml'
       - 'scripts/source_manifest.py'
       - 'MANIFEST.sha256'
@@ -81,8 +83,8 @@ jobs:
 
           modules = {case.__class__.__module__ for case in cases(suite)}
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not {"test_ntc01", "test_ntc02"} <= modules:
-              raise SystemExit("NTC-01 and NTC-02 test modules are required")
+          if not {"test_ntc01", "test_ntc02", "test_ntc03b4"} <= modules:
+              raise SystemExit("NTC-01, NTC-02 and NTC-03B4 test modules are required")
           if (not result.testsRun or result.failures or result.errors or
                   result.skipped or result.expectedFailures or result.unexpectedSuccesses):
               raise SystemExit("Native endpoint regression gate failed")
