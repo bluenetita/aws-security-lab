@@ -1,5 +1,44 @@
 # BlueGuard project state
 
+NTC-03B3 Rocky Linux functional smoke documentation preparation, 15 December
+2026: baseline `feat/m4-wazuh-alert-contract` at
+`e5f6b3cc441fb0df0fb48d3734dc1075251aa120` had a clean tracked tree and
+index, with pre-existing untracked `experiments/` and `review/` preserved.
+The 206-entry source manifest passed its index-blob check. The original
+private central validation report matched its recorded SHA-256
+`1037745a98ec35181ec82e0e1448b3e46418b6e53b91c16d417821e8b53cf1ae`.
+The [Rocky Linux validation record](ntc-03b3-rocky-linux-validation.md)
+documents four operator-run NTC-01 samples from Rocky Linux 9.9 Minimal,
+x86_64, kernel `5.14.0-741.22.1.el9_9.x86_64`, with 48/48 valid counters,
+empty stderr and metadata reporting ordinary UID 1000, zero effective
+capabilities and exit zero. The environment and native execution were
+operator-reported; central validation did not rerun collection. All 12
+original file hashes matched before and after central validation. This
+consolidation rechecked the report, original hashes, all four boot-ID digests
+against an independently supplied preflight digest, and exact endpoint-label
+agreement with the separately supplied authorized laboratory label. Raw
+identifiers and samples remain outside Git. The observed Windows ACL included
+`CodexSandboxUsers` ReadAndExecute access; authorization for that access was
+not independently verified and permissions were not changed.
+
+The combined original pair passed NTC-02 with `pair_eligibility=eligible`,
+`status=complete`, 16/16 qualified decimal deltas (four positive, twelve
+zero), unknown continuity and null rates. The prior non-root WSL native suite
+passed 53/53 tests with no failures, errors or skips; this documentation
+session did not rerun it. The owner reports a document-based independent
+central-report review of **APPROVED WITH MINOR FINDINGS**, limited to the
+functional smoke and NTC-02 pair. F01's boot-digest comparison was completed
+in the supplementary local verification; F02's initial `$$` wrapper
+attribution limit, F03's unverified ACL authorization, F04's corrected
+one-off wrapper error and F05's incomplete qualification gates remain
+recorded. The review did not inspect originals or rerun tests and is not the
+formal Gate G maintainer/security review. NTC-03A gates A, C and F pass only
+within their stated offline or functional scopes; B, D, E and G remain
+unverified. Formal Rocky Linux distribution qualification, RHEL validation,
+NTC-03B4 operational impact, M5 and integrated M7 remain open. No source,
+roadmap, deployment, live source or milestone gate changed in this
+documentation preparation; Git consolidation requires separate authorization.
+
 NTC-WAZUH-FEASIBILITY-03 documentation consolidation, 14 December 2026:
 at preflight, `feat/m4-wazuh-alert-contract` was at
 `1b1eb6dbddbc0d87d2678e0f6b4ffb00345e40f1`, with no tracked changes,

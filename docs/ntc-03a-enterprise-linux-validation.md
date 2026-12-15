@@ -2,6 +2,12 @@
 
 Status: **qualification plan with a limited operator-supplied native smoke pilot**, updated 9 December 2026. Original proposal baseline: `8d33b599a3259cf8b30ec55d50f981666196ad5e`; pilot documentation baseline: `37e50ab0e6d0aa41ccfd3f6e4d1b57a3673418b0`, branch `feat/m4-wazuh-alert-contract`. The pilot is not a distribution support decision or completed resource/security qualification. M5 and integrated M7 gates remain open.
 
+Later update, 15 December 2026: the [NTC-03B3 Rocky Linux functional smoke](ntc-03b3-rocky-linux-validation.md)
+passed within its tested configuration. Formal Rocky Linux distribution
+qualification, RHEL validation, NTC-03B4, M5 and integrated M7 remain open.
+The NTC-03B2 gate map below remains a dated assessment of the earlier Ubuntu
+pilot; it is not a consolidated distribution decision.
+
 ## NTC-03B2 smoke pilot and NTC-03A gate map (9 December 2026)
 
 The operator reports **PASS within the tested laboratory configuration** for
@@ -73,7 +79,7 @@ These are **qualification targets**, not verified compatibility or an assertion 
 | --- | --- | --- | --- |
 | Ubuntu Server 24.04 LTS, x86-64, standard server image | Representative Ubuntu LTS and relevant to the Ubuntu 24.04 CI userspace; native VM tests the missing kernel and host-policy boundary. | NTC-03B2 functional smoke evidence on 24.04.4 with an unsigned Mainline kernel; standard image provenance and GA-kernel qualification unverified | Supported only after gates A–G pass for the recorded configuration. |
 | Red Hat Enterprise Linux 9, x86-64, standard server image | Representative enterprise Linux 9 with its normal SELinux configuration; entitlement and image access require separate approval. | Planned; no RHEL evidence | Same configuration-specific gates. |
-| Rocky Linux 9, x86-64, standard server image | Enterprise Linux 9 derivative tested independently for packaging, policy and kernel differences. | Planned; no Rocky evidence | Same configuration-specific gates. |
+| Rocky Linux 9, x86-64, standard server image | Enterprise Linux 9 derivative tested independently for packaging, policy and kernel differences. | NTC-03B3 functional smoke on Rocky Linux 9.9 Minimal; standard-image provenance and formal qualification unverified | Same configuration-specific gates. |
 | Other point releases, architectures, custom kernels, hardened images, containers, WSL and later major releases | Not represented by the three native VM targets. | Unknown compatibility; WSL/fixture results are partial evidence only | Propose a separate matrix row and repeat applicable gates. |
 
 “Unsupported” is reserved for a measured configuration that fails a required gate and cannot meet it within the approved zero-package, unprivileged contract, or is explicitly excluded by a reviewed decision. A failed or missing run is **Unknown/Unverified** until diagnosed. Do not silently classify an untested system as supported or unsupported.
