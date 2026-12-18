@@ -1,5 +1,20 @@
 # Known limitations and work remaining
 
+**NTC-03B4 MEM-03B Ubuntu trial (18 December 2026):** The
+[sanitized validation record](ntc-03b4-mem03b-validation.md) covers two
+failed or incomplete experiments and one internally consistent R2.2 success.
+Local hashes for 94 files and the three inner manifests match, but origin and
+transfer provenance are unauthenticated. R2.2's 311296-byte peak and
+626-microsecond CPU value include launcher/helper/true; its 230 ms event
+interval is not collector duration or a deadline guarantee. Raw leaf inode,
+process and event snapshots and independent timing were not transferred.
+Matching shared-controller snapshots do not establish whole-host isolation.
+The operator reports no residual units or cgroups; transferred manager
+output supports unit absence only at one query point. Repeatability,
+failure-path cleanup, RHEL and Rocky qualification and NTC-01 suitability
+remain unverified. Calibration and raw capture require separate authorization;
+`native.sh` remains disabled.
+
 **NTC-03B2 native functional smoke pilot (9 December 2026):** The operator
 reports 4/4 successful native calls on one Ubuntu 24.04.4 LTS VM with an
 unsigned Mainline 6.9.9 kernel. NTC-02 produced 16 qualified deltas from

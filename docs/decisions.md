@@ -1,5 +1,26 @@
 # Architecture decisions
 
+## NTC-03B4 MEM-03B controlled-lifetime evidence (18 December 2026)
+
+**Status:** experimental single-target observation; no production architecture
+decision. The [sanitized validation record](ntc-03b4-mem03b-validation.md)
+documents an R2 creation failure, an R2.1 parser failure and one R2.2 Ubuntu
+success. R2.2 supports the possibility of reading an empty delegated leaf's
+accounting after child exit in one stored run. The observed 311296-byte memory
+peak and 626-microsecond CPU usage charge the launcher, helper and true
+together; the 230 ms reported event interval is not collector execution time
+or a hard deadline. The shared-controller snapshots match at the recorded
+observation points. No overhead subtraction is justified.
+
+Keep the separately controlled workload leaf as a calibration candidate with
+the supervisor outside it. Require repeated, independently timed trials and
+raw cgroup-state capture, including failures and cleanup, before deciding on
+a native executor. The operator reports no residual units or cgroups, while
+the transferred manager record supports only a bounded unit-absence query.
+The original probes and evidence remain outside Git. `native.sh` stays
+disabled; Gate D, Gate E, direct RHEL qualification, M5 and integrated M7
+remain open.
+
 ## NTC-03B4 R2 targeted parser and outcome remediation (15 December 2026)
 
 **Status:** local offline review candidate. The owner reports an independent

@@ -1,5 +1,31 @@
 # BlueGuard project state
 
+NTC-03B4-MEM03D documentation consolidation, 18 December 2026: branch
+`feat/m4-wazuh-alert-contract` and committed HEAD
+`273d5a7ef856a5658957558b57a1e2da70aef528` matched the recorded
+baseline. The private MEM03C review report matched its supplied SHA-256.
+The central offline review verified the outer manifest and all 94 preserved
+payload hashes, three inner manifests and original probe hashes; these are
+local consistency checks, not authenticated origin. R2 failed at unsupported
+`DelegateControllers` creation. R2.1 created a service and completed its
+child but rejected a dotted CPU key, then timed out; both verdicts remain
+unverified. R2.2 records one internally consistent successful Ubuntu
+controlled-lifetime lifecycle with a composite launcher/helper/true peak of
+311296 bytes and CPU usage of 626 microseconds. Its reported 230 ms event
+interval is neither collector duration nor a deadline guarantee. The shared
+controller snapshots match; no residual units or cgroups is an
+operator-reported observation, while the transferred manager query supports
+only unit absence at its observation point. See the [sanitized validation
+record](ntc-03b4-mem03b-validation.md). Raw leaf-state snapshots, provenance,
+repeatability and other distributions remain unverified. Calibration,
+independent timing and raw cgroup capture require separate authorization.
+This documentation-only consolidation preserves pre-existing working-tree
+work. `native.sh` remains disabled; Gate D, Gate E, direct RHEL qualification,
+M5 and integrated M7 remain open. No staging, manifest regeneration, commit,
+push or live operation occurred. Scoped link, whitespace, factual-consistency
+and sensitive-identifier checks passed; no runtime tests were run for this
+documentation-only change.
+
 NTC-03B4-02 R2 independent review and consolidation approval, 15 December
 2026: the owner identifies review archive
 `BlueGuard-NTC03B4-02R2-Review-20261215-7a737da.zip`, SHA-256

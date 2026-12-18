@@ -1,5 +1,10 @@
 # NTC-03B4 offline measurement harness
 
+The separate [MEM-03B Ubuntu experimental validation](../../docs/ntc-03b4-mem03b-validation.md)
+records one internally consistent controlled-lifetime trial after two failed
+or incomplete attempts. It is not validation of this fixture harness as a
+native executor; `native.sh` remains disabled.
+
 Status: independently approved for offline harness consolidation, 15 December
 2026, per the owner-provided R2 review decision. The first implementation
 received independent findings F01–F06, addressed in R1. The independent R1
