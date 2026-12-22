@@ -1,14 +1,27 @@
 # BlueGuard — AWS Network Security Monitoring Lab
 
+> **Project status — Discontinued experimental prototype**
+>
+> Active development of BlueGuard has ended. The repository is retained
+> for historical reference and engineering research.
+>
+> Deployment records and experimental results describe past laboratory
+> conditions. They do not establish current infrastructure status,
+> complete packet capture or production readiness.
+>
+> See [Engineering Lessons Learned](docs/lessons-learned.md) for the
+> experimental findings, limitations and recommendations for future
+> Kubernetes security monitoring.
+
 BlueGuard is an experimental network-telemetry platform built on **Amazon EC2, k3s Kubernetes and Zeek**. It demonstrates packet mirroring, secure incremental ingestion of Zeek connection records and HTTP-based visualization in a containerized dashboard.
 
 **Scope:** controlled cybersecurity laboratory. The available evidence does **not** establish a production SIEM, an intrusion-detection engine, a managed SOC service or a customer-ready application.
 
-## Implementation status
+## Historical implementation status
 
 | Component | Verified implementation | Status |
 |---|---|---|
-| AWS networking | Private VPC/subnet, EC2 nodes, Security Groups and temporary Traffic Mirroring | Validated in controlled tests |
+| AWS networking | Dedicated VPC and subnet, EC2 nodes, Security Groups and temporary Traffic Mirroring | Validated in controlled tests |
 | Kubernetes | k3s cluster; `blueguard` namespace, one API Deployment/Pod and one private ClusterIP Service | BlueGuard **v0.4.2-lab deployed and healthy** at last check |
 | Zeek | VXLAN traffic observation; JSON connection logs; compressed log archives | Verified |
 | Ingestion | Incremental collector, restricted SSH receiver, deduplication, checkpoint and retry | Verified with targeted tests |
@@ -55,7 +68,7 @@ The backend and the static HTML/CSS/JavaScript frontend run **in the same contai
 | HTTP mirroring, 16 Nov | Three HTTP GET requests | 3/3 HTTP 200; corresponding Zeek records |
 | LIVE-AD-03, 18 Nov | 5 MiB, 256 KiB/s | 247 outbound mirror-skipped packets; Zeek `missed_bytes=357160` |
 | LIVE-AD-04, 18 Nov | 5 MiB, 64 KiB/s | 3 outbound + 1 inbound mirror-skipped packets; Zeek `missed_bytes=4344` |
-| LIVE-AD-05, 19 Nov | 5 MiB, 32 KiB/s | Zeek UID `CQN9op1cWFef1nHdCj`, `missed_bytes=0` |
+| LIVE-AD-05, 19 Nov | 5 MiB, 32 KiB/s | Zeek reported `missed_bytes=0` for this connection only |
 
 `missed_bytes=0` refers to **one observed connection**, not a general guarantee of lossless mirroring. Tests at different rates do not independently establish causality.
 
